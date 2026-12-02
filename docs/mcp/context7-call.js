@@ -26,6 +26,9 @@ async function rpc(id, method, params) {
   console.log('tools:', tools.result.tools.map(t => t.name).join(', '));
 
   const query = 'localStorage setItem QuotaExceededError storage limit and data persistence';
-  const answer = await rpc(3, 'tools/call', { name: 'query-docs', arguments: { libraryId: '/mdn/content', query } });
+  const args = { libraryId: '/mdn/content', query };
+  console.log('call: query-docs ' + JSON.stringify(args));
+  const answer = await rpc(3, 'tools/call', { name: 'query-docs', arguments: args });
+  console.log('result:');
   console.log(answer.result.content.map(c => c.text).join('\n'));
 })();

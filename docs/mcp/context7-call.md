@@ -1,19 +1,18 @@
 # Вызов стороннего MCP-сервера Context7
 
-Дата: 03.12.2026
+Дата последнего запуска: 03.12.2026 04:29
 Сервер: Context7 4.9.2, https://mcp.context7.com/mcp (Streamable HTTP, без ключа)
-Клиент: скрипт docs/mcp/context7-call.js (initialize → tools/list → tools/call)
+Клиент: `node docs/mcp/context7-call.js` (initialize → tools/list → tools/call query-docs)
+Скриншот: [docs/img/mcp-context7.png](../img/mcp-context7.png)
 
-## tools/list
-resolve-library-id (libraryName, query), query-docs (libraryId, query, language, version)
+## Полный вывод
 
-## tools/call
-```json
-{"name":"query-docs","arguments":{"libraryId":"/mdn/content","query":"localStorage setItem QuotaExceededError storage limit and data persistence"}}
-```
-
-## Ответ сервера (полностью)
-
+```text
+$ node docs/mcp/context7-call.js
+server: Context7 4.9.2
+tools: resolve-library-id, query-docs
+call: query-docs {"libraryId":"/mdn/content","query":"localStorage setItem QuotaExceededError storage limit and data persistence"}
+result:
 ### setItem(keyName, keyValue)
 
 Source: https://github.com/mdn/content/blob/main/files/en-us/web/api/storage/setitem/index.md
@@ -101,48 +100,27 @@ Web developers should wrap JavaScript that writes to browser storage within {{js
 
 --------------------------------
 
-### window.localStorage
+### QuotaExceededError.quota
 
-Source: https://github.com/mdn/content/blob/main/files/en-us/web/api/window/localstorage/index.md
+Source: https://github.com/mdn/content/blob/main/files/en-us/web/api/quotaexceedederror/index.md
 
-Accesses a Storage object for the current Document's origin. Data stored persists across browser sessions and has no expiration time.
+Returns the system-defined storage limit (in bytes) that was exceeded. This read-only property provides the quota value associated with the error.
 
 ```APIDOC
-## window.localStorage
+## QuotaExceededError.quota
 
 ### Description
-The `localStorage` read-only property of the `Window` interface returns a `Storage` object for accessing the current origin's local storage space. Data stored in `localStorage` has no expiration time and persists across browser sessions.
+Returns the system-defined storage limit (in bytes) that was exceeded.
 
-### Syntax
-```js
-const storage = window.localStorage;
-```
+### Method
+Property (read-only)
 
-### Value
-A `Storage` object which can be used to access the current origin's local storage space. Keys and values are stored in the UTF-16 string format.
-
-### Exceptions
-- **SecurityError** (`DOMException`): Thrown if the origin is not a valid scheme/host/port tuple (e.g., using `file:` or `data:` schemes), or if the request violates a policy decision (e.g., the browser is configured to block data persistence or cookies).
-
-### Usage Examples
-
-#### Adding or updating an item
-```js
-localStorage.setItem("myCat", "Tom");
-```
-
-#### Reading an item
-```js
-const cat = localStorage.getItem("myCat");
-```
-
-#### Removing an item
-```js
-localStorage.removeItem("myCat");
-```
-
-#### Clearing all items
-```js
-localStorage.clear();
+### Endpoint
+`quotaExceededError.quota`
 ```
 ```
+
+## Что из этого сделали в ЛабТреке
+
+- `setItem` бросает `QuotaExceededError` при переполнении (около 5 МиБ на сайт) — каждая запись в localStorage обёрнута в try/catch, пользователь видит сообщение, введённый текст не теряется.
+- Доступ к `localStorage` может бросить `SecurityError` — тогда сервис работает в памяти и предупреждает, что данные не сохранятся.
