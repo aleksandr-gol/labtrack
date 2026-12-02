@@ -3,234 +3,628 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ЛабТрек — статусы лабораторных</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><path d='M9 17l5 5 9-11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<meta name="theme-color" content="#19162B">
+<title>ЛабТрек — лабораторные под контролем</title>
+<link rel="icon" href="docs/design/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<!-- Цвета, радиусы и шрифт — общие токены сайта, презентации и брендбука -->
+<link rel="stylesheet" href="docs/design/tokens.css">
 <style>
   :root {
-    --bg: #f4f6fa; --card: #fff; --text: #172033; --muted: #64708a; --line: #e3e7ef;
-    --accent: #2563eb; --accent-soft: #e8efff;
-    --todo: #94a3b8; --done: #2563eb; --submitted: #d97706; --defended: #16a34a;
-    --hot: #dc2626; --hot-soft: #fdecec;
-    --radius: 12px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --wrap: 1120px;
+    --cream-2: color-mix(in srgb, var(--cream) 55%, var(--paper));
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
-  button, input, select { font: inherit; color: inherit; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
-
-  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; }
-  .logo span.mark { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; color: #fff; font-size: 18px; }
-  .today { color: var(--muted); margin-left: auto; }
-
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
-  .stat b { display: block; font-size: 26px; line-height: 1.1; }
-  .stat small { color: var(--muted); }
-  .stat.hot b { color: var(--hot); }
-
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
-  .card h2 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-  .card.hot { border-color: #f5b5b5; background: linear-gradient(0deg, var(--card), var(--card)) padding-box; box-shadow: inset 4px 0 0 var(--hot); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 500 15px/1.5 var(--font); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--peach-strong); outline-offset: 2px; }
   .muted { color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
-
-  form.add { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  form.add .full { grid-column: 1 / -1; }
-  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-  input[type=text], input[type=date], input[type=search], select {
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; width: 100%;
+  /* ---------- Кнопки-пилюли ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 20px;
+    border: var(--stroke) solid var(--line); border-radius: var(--radius-pill); background: var(--paper); color: var(--ink); font-weight: 700; cursor: pointer;
+    text-decoration: none; white-space: nowrap; transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+  .btn:active { transform: scale(0.97); }
+  .btn.peach { background: var(--peach); }
+  .btn.ink { background: var(--ink); color: var(--paper); }
+  .btn.small { min-height: 34px; padding: 4px 14px; font-size: 14px; }
+  .btn.block { width: 100%; }
+  .btn.danger { border-color: var(--danger); color: var(--danger); }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; display: inline-grid; place-items: center; cursor: pointer; color: var(--muted); flex: none; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+  .icon-btn:active { transform: scale(0.94); }
+  @media (hover: hover) {
+    .btn.peach:hover { background: var(--peach-strong); }
+    .btn:not(.peach):not(.ink):not(.danger):hover { background: var(--peach-soft); }
+    .btn.ink:hover { background: var(--ink-3); }
+    .icon-btn:hover { background: var(--peach-soft); color: var(--ink); }
   }
-  input:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
-  .err { color: var(--hot); font-size: 12px; min-height: 0; }
-  .invalid { border-color: var(--hot) !important; }
 
-  .btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
-  .btn:hover { border-color: #c5ccda; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.small { padding: 4px 8px; font-size: 13px; }
-  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
-  .btn.ghost:hover { color: var(--text); background: var(--bg); }
-  .btn.danger:hover { color: var(--hot); }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  /* ---------- Поля ---------- */
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0; }
+  .input { width: 100%; min-height: 44px; padding: 9px 16px; border: var(--stroke) solid var(--line); border-radius: var(--radius-pill); background: var(--paper); font-weight: 500; }
+  textarea.input { border-radius: var(--radius-sm); min-height: 72px; resize: vertical; }
+  select.input { appearance: none; padding-right: 38px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2319162B' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center; }
+  .input:focus { outline: none; box-shadow: 0 0 0 4px var(--peach-soft); }
+  .input.invalid { border-color: var(--danger); }
+  .err { color: var(--danger); font-size: 13px; font-weight: 600; }
+  .err:empty { display: none; }
+  .hint { font-size: 13px; color: var(--muted); font-weight: 500; }
 
-  .hot-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .hot-item { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--hot-soft); }
-  .hot-item .when { margin-left: auto; font-weight: 600; white-space: nowrap; }
-  .hot-item.overdue .when { color: var(--hot); }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  /* ---------- Тёмная шапка с «капающим» краем ---------- */
+  .top { --drip-h: 56px; background: linear-gradient(var(--ink), var(--ink)) top / 100% calc(100% - var(--drip-h) + 2px) no-repeat; color: var(--paper); position: relative; }
+  .top-in { max-width: var(--wrap); margin: 0 auto; padding: 14px 20px 8px; }
+  .bar { display: flex; align-items: center; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: inherit; text-decoration: none; }
+  .brand svg { width: 34px; height: 34px; }
+  .nav { display: flex; gap: 6px; margin-left: 12px; }
+  .nav a { color: var(--paper); text-decoration: none; font-weight: 700; padding: 7px 16px; border-radius: var(--radius-pill); border: var(--stroke) solid transparent; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+  .nav a[aria-current=page] { background: var(--peach); color: var(--ink); }
+  @media (hover: hover) { .nav a:not([aria-current=page]):hover { border-color: var(--ink-3); } }
+  .me { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--paper); text-decoration: none; font-weight: 600; font-size: 14px; min-width: 0; }
+  .me .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--peach); color: var(--ink); display: grid; place-items: center; font-weight: 800; flex: none; }
+  .hero { padding: 26px 0 6px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; }
+  .hero h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; overflow-wrap: anywhere; }
+  .hero p { margin: 6px 0 0; color: var(--peach-soft); }
+  .hero .grow { flex: 1 1 260px; min-width: 0; }
+  .drip { display: block; width: 100%; height: var(--drip-h); color: var(--ink); }
 
-  .subjects { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  .subj { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; }
-  .bar { grid-column: 2 / 3; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--defended); }
+  /* Полоса недели в шапке главной */
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 18px; max-width: 560px; }
+  .wd { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 10px; border-radius: var(--radius-pill); border: var(--stroke) solid var(--ink-3); background: transparent; color: var(--paper); cursor: pointer; transition: transform 140ms var(--ease-out), border-color 160ms ease; }
+  .wd:active { transform: scale(0.96); }
+  .wd small { font-size: 12px; opacity: .7; }
+  .wd b { font-size: 18px; }
+  .wd .dots { display: flex; gap: 3px; height: 6px; }
+  .wd .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--peach); }
+  .wd.today { background: var(--peach); color: var(--ink); border-color: var(--peach); }
+  .wd.today .dots i { background: var(--ink); }
+  @media (hover: hover) { .wd:hover { border-color: var(--peach); } }
 
-  .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  /* ---------- Каркас страниц ---------- */
+  main { max-width: var(--wrap); margin: 0 auto; padding: 8px 20px 56px; }
+  .view { animation: view-in 220ms var(--ease-out); }
+  @keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .stack { display: grid; gap: 20px; min-width: 0; }
+  .card { background: var(--cream-2); border-radius: var(--radius-card); padding: 20px; min-width: 0; }
+  .card.outline { background: var(--paper); border: var(--stroke) solid var(--line); }
+  .card.dark { background: var(--ink); color: var(--paper); }
+  .card-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .card-h h2 { font-size: 19px; font-weight: 800; }
+  .card-h .right { margin-left: auto; }
+  .empty { text-align: center; padding: 26px 12px; color: var(--muted); }
+  .empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+  .empty .row { justify-content: center; margin-top: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
 
-  .group { margin-top: 14px; }
-  .group h3 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
-  .lab { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-  .lab .t { font-weight: 600; }
-  .lab .meta { font-size: 13px; color: var(--muted); }
-  .lab .meta .burn { color: var(--hot); font-weight: 600; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg button { border: 0; background: #fff; padding: 5px 9px; font-size: 13px; cursor: pointer; border-left: 1px solid var(--line); }
-  .seg button:first-child { border-left: 0; }
-  .seg button[aria-pressed=true][data-s=todo] { background: var(--todo); color: #fff; }
-  .seg button[aria-pressed=true][data-s=done] { background: var(--done); color: #fff; }
-  .seg button[aria-pressed=true][data-s=submitted] { background: var(--submitted); color: #fff; }
-  .seg button[aria-pressed=true][data-s=defended] { background: var(--defended); color: #fff; }
+  /* Строка лабы */
+  .labs-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .lab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 12px 12px 12px 16px;
+    background: var(--paper); border: var(--stroke) solid var(--line); border-radius: 20px; }
+  .lab .dot { align-self: start; margin-top: 6px; }
+  .lab-open { all: unset; cursor: pointer; display: block; min-width: 0; border-radius: 8px; }
+  .lab-open:focus-visible { outline: 3px solid var(--peach-strong); outline-offset: 2px; }
+  .lab-t { font-weight: 700; display: block; overflow-wrap: anywhere; }
+  @media (hover: hover) { .lab-open:hover .lab-t { text-decoration: underline; text-decoration-color: var(--peach-strong); text-decoration-thickness: 2px; text-underline-offset: 3px; } }
+  .meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .when { font-weight: 700; color: var(--ink); }
+  .when.over { color: var(--danger); }
+  .when.hot { color: #B8611F; }
+  .mini { display: inline-flex; align-items: center; gap: 6px; }
+  .mini i { width: 36px; height: 6px; border-radius: 3px; background: var(--peach-soft); overflow: hidden; display: inline-block; }
+  .mini i b { display: block; height: 100%; background: var(--ink); }
 
-  .empty { text-align: center; padding: 28px 10px; color: var(--muted); }
-  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #172033; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
-  .toast.show { opacity: .95; }
-  footer { margin-top: 24px; color: var(--muted); font-size: 13px; }
+  /* Статус-пилюля (select) */
+  .status { appearance: none; border: var(--stroke) solid var(--line); border-radius: var(--radius-pill); padding: 6px 30px 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 34px;
+    background: var(--st-todo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2319162B' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .status[data-st=done] { background-color: var(--st-done); }
+  .status[data-st=submitted] { background-color: var(--st-submitted); }
+  .status[data-st=defended] { background-color: var(--st-defended); color: var(--paper); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23FFFFFF' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .status option { background: var(--paper); color: var(--ink); }
 
-  dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; width: min(460px, 92vw); }
-  dialog::backdrop { background: rgba(15, 23, 42, .35); }
-  dialog form { display: grid; gap: 10px; }
+  /* Сводка */
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { border-radius: 18px; padding: 12px 14px; background: var(--paper); border: var(--stroke) solid var(--line); min-width: 0; }
+  .stat b { display: block; font-size: 26px; font-weight: 800; line-height: 1.15; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .stat.hot { background: var(--peach); }
+  .stat.hot span { color: var(--ink); }
+  .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-  @media (max-width: 820px) {
-    .grid2 { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .filters { grid-template-columns: 1fr; }
-    .lab { grid-template-columns: 1fr; }
+  .subjects { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .subj { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; }
+  .subj .name { font-weight: 700; overflow-wrap: anywhere; }
+  .subj .count { font-size: 13px; color: var(--muted); white-space: nowrap; font-weight: 600; }
+  .track { grid-column: 2 / -1; height: 8px; border-radius: 4px; background: var(--paper); overflow: hidden; }
+  .card.outline .track { background: var(--peach-soft); }
+  .track i { display: block; height: 100%; border-radius: 4px; transition: width 300ms var(--ease-out); }
+  .swatch { width: 22px; height: 22px; border-radius: 50%; border: var(--stroke) solid var(--line); cursor: pointer; padding: 0; transition: transform 140ms var(--ease-out); }
+  .swatch:active { transform: scale(0.9); }
+
+  /* Фильтры-чипы */
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .search { position: relative; flex: 1 1 240px; min-width: 0; }
+  .search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search .input { padding-left: 44px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 5px 14px; border-radius: var(--radius-pill); border: var(--stroke) solid var(--line); background: var(--paper); font-weight: 700; font-size: 14px; cursor: pointer; max-width: 100%; transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+  .chip:active { transform: scale(0.96); }
+  .chip[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+  .chip .dot { width: 10px; height: 10px; }
+  @media (hover: hover) { .chip[aria-pressed=false]:hover { background: var(--peach-soft); } }
+  .group-label { font-size: 13px; color: var(--muted); font-weight: 600; margin: 2px 0 6px; }
+  .chips + .labs-list { margin-top: 8px; }
+
+  /* ---------- Календарь ---------- */
+  .cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-h h2 { font-size: 20px; font-weight: 800; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+  .cal-grid .wdn { font-size: 13px; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
+  .day { aspect-ratio: 1; width: 100%; max-width: 60px; justify-self: center; border-radius: 50%; border: var(--stroke) solid var(--line); background: var(--paper); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-weight: 700; padding: 0; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+  .day:active { transform: scale(0.94); }
+  .day.out { opacity: .35; }
+  .day.has { background: var(--peach-soft); }
+  .day.hot { background: var(--peach); }
+  .day.over { background: var(--peach-strong); }
+  .day.today { background: var(--ink); color: var(--paper); }
+  .day[aria-pressed=true] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--peach-strong); }
+  .day .dots { display: flex; gap: 2px; height: 5px; }
+  .day .dots i { width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 1px var(--paper); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 14px; border-radius: 50%; border: var(--stroke) solid var(--line); display: inline-block; }
+
+  /* ---------- Профиль ---------- */
+  .pcard { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .pcard .avatar { width: 84px; height: 84px; font-size: 30px; box-shadow: 0 0 0 4px var(--ink), 0 0 0 6px var(--peach); }
+  .pcard h2 { font-size: 24px; font-weight: 800; overflow-wrap: anywhere; }
+  .pcard .info { flex: 1 1 220px; min-width: 0; }
+  .card.dark .muted { color: #C9C6D2; overflow-wrap: anywhere; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { padding: 4px 12px; border-radius: var(--radius-pill); border: var(--stroke) solid var(--ink-3); font-size: 13px; font-weight: 700; }
+  .card.dark .btn:not(.peach) { background: transparent; color: var(--paper); border-color: var(--paper); }
+  @media (hover: hover) { .card.dark .btn:not(.peach):hover { background: var(--ink-3); } }
+  .stack-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; border: var(--stroke) solid var(--line); margin: 6px 0 10px; background: var(--paper); }
+  .stack-bar i { display: block; height: 100%; }
+  .note { font-size: 13px; color: var(--muted); margin: 12px 0 0; overflow-wrap: anywhere; }
+
+  /* ---------- Экран входа ---------- */
+  .auth { min-height: 100vh; display: flex; flex-direction: column; }
+  .auth-hero { padding: 36px 0 8px; max-width: 620px; }
+  .auth-hero h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; }
+  .auth-hero p { color: var(--peach-soft); margin: 10px 0 0; font-size: 17px; }
+  .auth-body { width: 100%; max-width: 440px; margin: 0 auto; padding: 12px 20px 48px; }
+  .auth-body h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .auth-form { display: grid; gap: 14px; margin-top: 18px; }
+  .or { text-align: center; color: var(--muted); font-size: 14px; }
+  .known { margin-top: 18px; }
+  .known .chip { font-weight: 600; }
+  .honest { margin-top: 18px; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--cream); font-size: 13px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 600; }
+  .check input { width: 18px; height: 18px; accent-color: var(--ink); margin-top: 2px; }
+
+  /* ---------- Диалоги ---------- */
+  dialog { border: var(--stroke) solid var(--line); border-radius: var(--radius-card); padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--paper); color: var(--ink);
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+  dialog:not([open]) { opacity: 0; transform: translateY(6px) scale(0.98); }
+  @starting-style { dialog[open] { opacity: 0; transform: translateY(10px) scale(0.98); } }
+  dialog::backdrop { background: rgb(25 22 43 / .45); }
+  .dlg { display: grid; gap: 10px; padding: 20px 22px 0; }
+  .dlg .input { min-height: 40px; padding-top: 7px; padding-bottom: 7px; }
+  .dlg textarea.input { min-height: 56px; }
+  .dlg-h { display: flex; align-items: center; gap: 10px; }
+  .dlg-h h2 { font-size: 20px; font-weight: 800; flex: 1; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .seg legend { font-size: 14px; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  .seg label { cursor: pointer; position: relative; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: inline-block; padding: 6px 14px; border-radius: var(--radius-pill); border: var(--stroke) solid var(--line); font-weight: 700; font-size: 14px; transition: background-color 160ms ease, color 160ms ease; }
+  .seg input:checked + span { background: var(--ink); color: var(--paper); }
+  .seg input:focus-visible + span { outline: 3px solid var(--peach-strong); outline-offset: 2px; }
+  .checklist { border-radius: 18px; background: var(--cream-2); padding: 14px 16px; }
+  .checklist-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-weight: 800; }
+  .checklist-h .count { margin-left: auto; font-size: 14px; }
+  .cl { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 2px; }
+  .cl:empty { display: none; }
+  .cl li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 32px; }
+  .cl .icon-btn { width: 30px; height: 30px; }
+  .cl label { display: contents; cursor: pointer; }
+  .cl input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--ink); margin: 0; cursor: pointer; }
+  .cl .txt { overflow-wrap: anywhere; transition: color 160ms ease; }
+  .cl li.done .txt { text-decoration: line-through; color: var(--muted); }
+  .cl-add { display: flex; gap: 8px; }
+  .cl-add .input { min-height: 38px; padding: 6px 14px; min-width: 0; }
+  .dlg-f { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; position: sticky; bottom: 0; background: var(--paper); padding: 10px 0 18px; z-index: 1; }
+  .dlg-f .sp { flex: 1; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: var(--radius-pill); font-weight: 600; opacity: 0;
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); pointer-events: none; z-index: 20; width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { max-width: var(--wrap); margin: 0 auto; padding: 0 20px 32px; color: var(--muted); font-size: 13px; }
+
+  /* ---------- Мобильная таб-панель ---------- */
+  .tabbar { display: none; }
+  @media (max-width: 760px) {
+    .nav, .me .who { display: none; }
+    .top-in { padding: 12px 16px 4px; }
+    main { padding: 4px 16px 110px; }
+    footer { padding: 0 16px 104px; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .top { --drip-h: 34px; }
+    .hero { padding-top: 14px; }
+    .week { gap: 5px; }
+    .wd { padding: 6px 0 8px; }
+    .wd b { font-size: 16px; }
+    .lab { grid-template-columns: auto minmax(0, 1fr); padding: 12px 12px 12px 14px; }
+    .lab > .status { grid-column: 2; justify-self: start; }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .card { padding: 16px; }
+    .day .dots { display: none; }
+    .cal-grid { gap: 4px; }
+    .dlg { padding: 18px; }
+    .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 10;
+      background: var(--ink); border-radius: 26px; padding: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--paper); text-decoration: none; font-size: 11px; font-weight: 700; padding: 6px 0; border-radius: 18px; transition: background-color 160ms ease, color 160ms ease; }
+    .tabbar a[aria-current=page] { background: var(--peach); color: var(--ink); }
+    .toast { bottom: 96px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="logo"><span class="mark">✓</span>ЛабТрек</div>
-    <div class="today" id="today"></div>
-  </header>
 
-  <section class="stats" aria-label="Сводка">
-    <div class="stat hot"><b id="st-burning">0</b><small>горят на этой неделе</small></div>
-    <div class="stat"><b id="st-overdue">0</b><small>просрочено</small></div>
-    <div class="stat"><b id="st-total">0</b><small>всего лаб</small></div>
-    <div class="stat"><b id="st-defended">0%</b><small>защищено</small></div>
-  </section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="drip-path" d="M0 0H1200V22C1172 22 1160 30 1150 44C1142 56 1124 57 1118 42C1110 26 1090 20 1040 20C990 20 962 28 930 26C900 24 880 18 840 20C800 22 792 58 772 62C752 66 744 40 732 30C720 21 700 18 660 18C600 18 562 30 522 30C482 30 470 22 432 22C402 22 394 48 380 50C368 52 362 34 350 28C330 18 300 18 262 22C222 26 202 34 162 32C122 30 104 20 64 20C34 20 12 24 0 26Z"/>
+    <symbol id="logo" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="18" fill="#19162B" stroke="#F7B98B" stroke-width="3"/><path d="M18 33l9 9 19-21" stroke="#F7B98B" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="50" r="4" fill="#F7B98B"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
 
-  <section class="card hot" id="hot-card">
-    <h2>🔥 Горит на этой неделе <span class="muted" id="week-range" style="font-weight:400;font-size:14px"></span></h2>
-    <ul class="hot-list" id="hot-list"></ul>
-    <div class="empty" id="hot-empty" hidden>На этой неделе ничего не горит. Можно выдохнуть.</div>
-  </section>
-
-  <div class="grid2">
-    <section class="card">
-      <h2>Добавить лабу</h2>
-      <form class="add" id="add-form" novalidate>
-        <label class="f full">Название
-          <input type="text" name="title" maxlength="120" placeholder="Например: ЛР 2. Диаграммы Тьюринга">
-          <span class="err" data-err="title"></span>
-        </label>
-        <label class="f">Предмет
-          <select name="subjectId"></select>
-          <span class="err" data-err="subjectId"></span>
-        </label>
-        <label class="f">Дедлайн
-          <input type="date" name="deadline">
-          <span class="err" data-err="deadline"></span>
-        </label>
-        <label class="f">Статус
-          <select name="status"></select>
-        </label>
-        <label class="f">Заметка
-          <input type="text" name="note" maxlength="200" placeholder="вариант, аудитория…">
-        </label>
-        <div class="full row">
-          <button class="btn primary" type="submit">Добавить</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>Предметы</h2>
-      <form class="row" id="subj-form" novalidate style="margin-bottom:6px">
-        <input type="text" name="name" maxlength="60" placeholder="Новый предмет" style="flex:1;min-width:160px">
-        <button class="btn" type="submit">Добавить</button>
-      </form>
-      <div class="err" id="subj-err" style="margin-bottom:8px"></div>
-      <ul class="subjects" id="subjects"></ul>
-    </section>
+<!-- ================= Вход и регистрация ================= -->
+<section class="auth" id="auth" hidden>
+  <div class="top">
+    <div class="top-in">
+      <div class="bar"><span class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>ЛабТрек</span></div>
+      <div class="auth-hero">
+        <h1>Все лабораторные семестра на одном экране</h1>
+        <p>Статус каждой работы, сроки и то, что горит на этой неделе.</p>
+      </div>
+    </div>
+    <svg class="drip" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><use href="#drip-path" fill="currentColor"/></svg>
   </div>
 
-  <section class="card">
-    <h2>Все лабы</h2>
-    <div class="filters">
-      <input type="search" id="f-query" placeholder="Поиск по названию и заметке">
-      <select id="f-subject"></select>
-      <select id="f-status"></select>
+  <div class="auth-body">
+    <div id="auth-login">
+      <h2>Вход</h2>
+      <p class="muted" style="margin:0">Введи email и пароль от своего аккаунта.</p>
+      <form class="auth-form" id="login-form" novalidate>
+        <label class="field">Email<input class="input" type="email" name="email" autocomplete="username"></label>
+        <label class="field">Пароль<input class="input" type="password" name="password" autocomplete="current-password"></label>
+        <div class="err" id="login-err" role="alert"></div>
+        <button class="btn peach block" type="submit">Войти</button>
+        <div class="or">или</div>
+        <button class="btn ink block" type="button" id="to-register">Создать аккаунт</button>
+        <button class="btn block" type="button" id="as-guest">Продолжить как гость</button>
+      </form>
+      <div class="known" id="known" hidden>
+        <div class="group-label">Аккаунты на этом устройстве</div>
+        <div class="chips" id="known-list"></div>
+      </div>
     </div>
-    <div id="labs"></div>
-  </section>
 
-  <section class="card">
-    <h2>Данные</h2>
-    <p class="muted" style="margin-top:0">Всё хранится только в этом браузере (localStorage). Чтобы перенести данные на другое устройство, сохраните файл и загрузите его там.</p>
-    <div class="row">
-      <button class="btn" id="export">Сохранить в файл</button>
-      <label class="btn">Загрузить из файла<input type="file" id="import" accept="application/json,.json" hidden></label>
-      <button class="btn" id="demo">Загрузить пример</button>
-      <button class="btn danger" id="clear">Очистить всё</button>
+    <div id="auth-register" hidden>
+      <h2>Новый аккаунт</h2>
+      <p class="muted" style="margin:0">По группе посчитаем курс и семестр.</p>
+      <form class="auth-form" id="reg-form" novalidate>
+        <label class="field">ФИО<input class="input" type="text" name="name" maxlength="80" autocomplete="name" placeholder="Иванов Иван Иванович"><span class="err" data-err="name"></span></label>
+        <label class="field">Группа<input class="input" type="text" name="group" maxlength="20" placeholder="М8О-105БВ-26"><span class="err" data-err="group"></span></label>
+        <label class="field">Email<input class="input" type="email" name="email" autocomplete="username" placeholder="ivanov@mai.education"><span class="err" data-err="email"></span></label>
+        <label class="field">Пароль<input class="input" type="password" name="password" autocomplete="new-password"><span class="hint">Не короче 6 символов</span><span class="err" data-err="password"></span></label>
+        <label class="check" id="reg-carry-wrap" hidden><input type="checkbox" name="carry" checked><span>Перенести лабы из гостевого режима (<span id="reg-carry-n">0</span>)</span></label>
+        <button class="btn peach block" type="submit">Создать аккаунт</button>
+        <button class="btn block" type="button" id="to-login">У меня уже есть аккаунт</button>
+      </form>
     </div>
-  </section>
 
-  <footer>ЛабТрек · курсовая работа по фундаментальной информатике, МАИ, 2026</footer>
+    <p class="honest">Аккаунт хранится в этом браузере; для переноса используй экспорт. Пароль не сохраняется — только его хеш PBKDF2 с солью.</p>
+  </div>
+</section>
+
+<!-- ================= Приложение ================= -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-in">
+      <div class="bar">
+        <a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>ЛабТрек</a>
+        <nav class="nav" aria-label="Разделы">
+          <a href="#home" data-nav="home">Главная</a>
+          <a href="#labs" data-nav="labs">Лабы</a>
+          <a href="#calendar" data-nav="calendar">Календарь</a>
+          <a href="#profile" data-nav="profile">Профиль</a>
+        </nav>
+        <a class="me" href="#profile" aria-label="Профиль"><span class="who" id="me-name"></span><span class="avatar" id="me-avatar"></span></a>
+      </div>
+      <div class="hero">
+        <div class="grow">
+          <h1 id="hero-title"></h1>
+          <p id="hero-sub"></p>
+          <div class="week" id="week" hidden></div>
+        </div>
+        <div id="hero-act"></div>
+      </div>
+    </div>
+    <svg class="drip" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><use href="#drip-path" fill="currentColor"/></svg>
+  </header>
+
+  <main>
+    <!-- Главная -->
+    <section class="view" data-view="home">
+      <div class="cols">
+        <div class="card" id="hot-card">
+          <div class="card-h"><h2>Горит на этой неделе</h2><span class="right muted" id="week-range"></span></div>
+          <ul class="labs-list" id="hot-list"></ul>
+          <div class="empty" id="hot-empty" hidden></div>
+        </div>
+        <div class="stack">
+          <div class="card outline">
+            <div class="card-h"><h2>Сводка</h2></div>
+            <div class="stats">
+              <div class="stat hot"><b id="st-burning">0</b><span>горят на неделе</span></div>
+              <div class="stat"><b id="st-overdue">0</b><span>просрочено</span></div>
+              <div class="stat"><b id="st-total">0</b><span>всего лаб</span></div>
+              <div class="stat"><b id="st-defended">0%</b><span>защищено</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Предметы</h2><a class="right btn small" href="#labs">Все лабы</a></div>
+            <ul class="subjects" id="home-subjects"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Лабы -->
+    <section class="view" data-view="labs" hidden>
+      <div class="cols">
+        <div>
+          <div class="tools">
+            <label class="search"><span class="sr">Поиск</span><svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+              <input class="input" type="search" id="f-query" placeholder="Название, заметка, преподаватель"></label>
+            <button class="btn small" id="f-sort" type="button"></button>
+          </div>
+          <div class="chips" id="f-subjects" role="group" aria-label="Предмет"></div>
+          <div class="chips" id="f-statuses" role="group" aria-label="Статус"></div>
+          <ul class="labs-list" id="labs"></ul>
+          <div class="empty" id="labs-empty" hidden></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Предметы</h2></div>
+          <form class="row" id="subj-form" novalidate style="flex-wrap:nowrap">
+            <input class="input" type="text" name="name" maxlength="60" placeholder="Новый предмет" aria-label="Новый предмет" style="min-width:0">
+            <button class="btn ink" type="submit">Добавить</button>
+          </form>
+          <div class="err" id="subj-err" style="margin-top:8px"></div>
+          <ul class="subjects" id="subjects" style="margin-top:16px"></ul>
+          <p class="note">Нажми на кружок, чтобы сменить цвет предмета.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Календарь -->
+    <section class="view" data-view="calendar" hidden>
+      <div class="cols">
+        <div class="card outline">
+          <div class="cal-h">
+            <button class="icon-btn" id="cal-prev" type="button" aria-label="Предыдущий месяц"><svg width="20" height="20"><use href="#i-left"/></svg></button>
+            <h2 id="cal-title"></h2>
+            <button class="icon-btn" id="cal-next" type="button" aria-label="Следующий месяц"><svg width="20" height="20"><use href="#i-right"/></svg></button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="legend">
+            <span><i style="background:var(--ink)"></i>сегодня</span>
+            <span><i style="background:var(--peach-strong)"></i>просрочено</span>
+            <span><i style="background:var(--peach)"></i>несданные</span>
+            <span><i style="background:var(--peach-soft)"></i>всё сдано</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2 id="day-title"></h2></div>
+          <ul class="labs-list" id="day-list"></ul>
+          <div class="empty" id="day-empty" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Профиль -->
+    <section class="view" data-view="profile" hidden>
+      <div class="cols">
+        <div class="stack">
+          <div class="card dark pcard" id="pcard"></div>
+          <div class="card outline">
+            <div class="card-h"><h2>Статистика</h2></div>
+            <div class="stats four">
+              <div class="stat"><b id="p-total">0</b><span>всего лаб</span></div>
+              <div class="stat"><b id="p-defended">0%</b><span>защищено</span></div>
+              <div class="stat hot"><b id="p-burning">0</b><span>горят</span></div>
+              <div class="stat"><b id="p-overdue">0</b><span>просрочено</span></div>
+            </div>
+            <div class="group-label" style="margin-top:18px">Статусы</div>
+            <div class="stack-bar" id="p-bar"></div>
+            <div class="legend" id="p-legend" style="margin-top:0"></div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><h2>Прогресс по предметам</h2></div>
+            <ul class="subjects" id="p-subjects"></ul>
+          </div>
+          <div class="card outline">
+            <div class="card-h"><h2>Данные</h2></div>
+            <div class="row">
+              <button class="btn small" id="export" type="button">Экспорт JSON</button>
+              <label class="btn small">Импорт JSON<input type="file" id="import" accept="application/json,.json" hidden></label>
+              <button class="btn small" id="demo" type="button">Загрузить пример</button>
+              <button class="btn small danger" id="clear" type="button">Очистить лабы</button>
+            </div>
+            <p class="note" id="storage-note"></p>
+            <p class="note">Аккаунт хранится в этом браузере; для переноса используй экспорт.</p>
+            <div class="row" id="acc-danger" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>ЛабТрек — курсовая работа по фундаментальной информатике, МАИ, 2026</footer>
+
+  <nav class="tabbar" aria-label="Разделы">
+    <a href="#home" data-nav="home"><svg width="22" height="22" aria-hidden="true"><use href="#i-home"/></svg>Главная</a>
+    <a href="#labs" data-nav="labs"><svg width="22" height="22" aria-hidden="true"><use href="#i-list"/></svg>Лабы</a>
+    <a href="#calendar" data-nav="calendar"><svg width="22" height="22" aria-hidden="true"><use href="#i-cal"/></svg>Календарь</a>
+    <a href="#profile" data-nav="profile"><svg width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg>Профиль</a>
+  </nav>
 </div>
 
-<dialog id="edit-dialog">
-  <form method="dialog" id="edit-form" novalidate>
-    <h2 style="margin:0 0 4px;font-size:17px">Изменить лабу</h2>
-    <label class="f">Название <input type="text" name="title" maxlength="120"><span class="err" data-err="title"></span></label>
-    <label class="f">Предмет <select name="subjectId"></select></label>
-    <label class="f">Дедлайн <input type="date" name="deadline"><span class="err" data-err="deadline"></span></label>
-    <label class="f">Заметка <input type="text" name="note" maxlength="200"></label>
-    <div class="row" style="justify-content:flex-end">
-      <button class="btn" value="cancel" formnovalidate>Отмена</button>
-      <button class="btn primary" value="ok" id="edit-ok">Сохранить</button>
+<!-- Карточка лабы -->
+<dialog id="lab-dialog" aria-labelledby="lab-dlg-title">
+  <form class="dlg" id="lab-form" novalidate>
+    <div class="dlg-h"><span class="dot" id="lab-dlg-dot"></span><h2 id="lab-dlg-title">Лаба</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
+    <label class="field">Название<input class="input" type="text" name="title" maxlength="120" placeholder="ЛР 2. Диаграммы Тьюринга"><span class="err" data-err="title"></span></label>
+    <div class="two">
+      <label class="field">Предмет<select class="input" name="subjectId"></select><span class="err" data-err="subjectId"></span></label>
+      <label class="field">Срок сдачи<input class="input" type="date" name="deadline"><span class="err" data-err="deadline"></span></label>
+    </div>
+    <fieldset class="seg" id="lab-status"><legend>Статус</legend></fieldset>
+    <div class="two">
+      <label class="field">Вариант<input class="input" type="text" name="variant" maxlength="20" placeholder="7"><span class="err" data-err="variant"></span></label>
+      <label class="field">Преподаватель<input class="input" type="text" name="teacher" maxlength="80" placeholder="Фамилия И. О."><span class="err" data-err="teacher"></span></label>
+    </div>
+    <label class="field">Заметка<textarea class="input" name="note" maxlength="500" rows="2" placeholder="Аудитория, что спросить на защите"></textarea></label>
+    <div class="checklist">
+      <div class="checklist-h">Задания <span class="mini" id="cl-mini"><i><b></b></i></span><span class="count" id="cl-count"></span></div>
+      <ul class="cl" id="cl-list"></ul>
+      <div class="cl-add">
+        <input class="input" type="text" id="cl-input" maxlength="140" placeholder="Новый пункт, например «Отчёт»" aria-label="Новый пункт">
+        <button class="btn small ink" type="button" id="cl-add">Добавить</button>
+      </div>
+      <div class="err" id="cl-err"></div>
+    </div>
+    <div class="dlg-f">
+      <button class="btn small danger" type="button" id="lab-delete">Удалить</button>
+      <span class="sp"></span>
+      <button class="btn small" type="button" data-close>Отмена</button>
+      <button class="btn small peach" type="submit" id="lab-save">Сохранить</button>
     </div>
   </form>
 </dialog>
 
-<div class="toast" id="toast" role="status"></div>
+<!-- Редактирование профиля -->
+<dialog id="profile-dialog" aria-labelledby="pd-title">
+  <form class="dlg" id="profile-form" novalidate>
+    <div class="dlg-h"><h2 id="pd-title">Профиль</h2><button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
+    <label class="field">ФИО<input class="input" type="text" name="name" maxlength="80"><span class="err" data-err="name"></span></label>
+    <label class="field">Группа<input class="input" type="text" name="group" maxlength="20"><span class="err" data-err="group"></span></label>
+    <p class="hint" style="margin:0">Email менять нельзя: по нему выполняется вход.</p>
+    <div class="dlg-f"><span class="sp"></span><button class="btn small" type="button" data-close>Отмена</button><button class="btn small peach" type="submit">Сохранить</button></div>
+  </form>
+</dialog>
+
+<!-- Смена пароля -->
+<dialog id="password-dialog" aria-labelledby="pw-title">
+  <form class="dlg" id="password-form" novalidate>
+    <div class="dlg-h"><h2 id="pw-title">Смена пароля</h2><button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
+    <label class="field">Текущий пароль<input class="input" type="password" name="oldPassword" autocomplete="current-password"><span class="err" data-err="oldPassword"></span></label>
+    <label class="field">Новый пароль<input class="input" type="password" name="newPassword" autocomplete="new-password"><span class="hint">Не короче 6 символов</span><span class="err" data-err="newPassword"></span></label>
+    <div class="dlg-f"><span class="sp"></span><button class="btn small" type="button" data-close>Отмена</button><button class="btn small peach" type="submit">Сменить пароль</button></div>
+  </form>
+</dialog>
+
+<!-- Удаление аккаунта -->
+<dialog id="delete-dialog" aria-labelledby="del-title">
+  <form class="dlg" id="delete-form" novalidate>
+    <div class="dlg-h"><h2 id="del-title">Удалить аккаунт?</h2><button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
+    <p style="margin:0">Аккаунт, его предметы и лабы будут удалены из этого браузера. Вернуть лабы можно только из файла экспорта.</p>
+    <label class="field">Пароль для подтверждения<input class="input" type="password" name="password" autocomplete="current-password"><span class="err" data-err="password"></span></label>
+    <div class="dlg-f"><span class="sp"></span><button class="btn small" type="button" data-close>Отмена</button><button class="btn small danger" type="submit">Удалить навсегда</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="labtrack-core.js"></script>
+<script src="labtrack-accounts.js"></script>
 <script>
 (function () {
   'use strict';
   var C = window.LabTrackCore;
+  var A = window.LabTrackAccounts;
+  var VIEWS = ['home', 'labs', 'calendar', 'profile'];
+
   // По MDN доступ к localStorage может бросить SecurityError,
-  // если браузер запрещает хранение данных. Тогда работаем без сохранения.
-  var store;
+  // если браузер запрещает хранение. Тогда работаем в памяти и честно предупреждаем.
+  var store, persistent = true;
   try {
     store = window.localStorage;
-    store.getItem(C.STORAGE_KEY);
+    store.getItem(A.SESSION_KEY);
   } catch (e) {
+    persistent = false;
     var mem = {};
-    store = { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); } };
-    setTimeout(function () { toast('Браузер запретил хранение: данные пропадут после закрытия вкладки'); }, 300);
+    store = {
+      getItem: function (k) { return k in mem ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); },
+      removeItem: function (k) { delete mem[k]; }
+    };
   }
-  var state = C.load(store);
-  var editingId = null;
+
+  var userId = null, account = null, state = C.emptyState();
+  var ui = { view: 'home', subject: '', status: '', sort: 'asc', calYear: 0, calMonth: 0, selected: '' };
+  var editingId = null, draftChecklist = [];
 
   var $ = function (sel) { return document.querySelector(sel); };
   var today = function () { return new Date(); };
 
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function ruDate(str) {
+  function ruDate(str, opts) {
     var d = C.parseDate(str);
-    return d ? d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : '';
+    return d ? d.toLocaleDateString('ru-RU', opts || { day: 'numeric', month: 'short' }) : '';
   }
-  function subjectById(id) {
-    return state.subjects.filter(function (s) { return s.id === id; })[0];
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function subjectById(id) { return state.subjects.filter(function (s) { return s.id === id; })[0]; }
+  function labById(id) { return state.labs.filter(function (l) { return l.id === id; })[0]; }
+  function statusLabel(id) { return C.STATUSES.filter(function (s) { return s.id === id; })[0].label; }
+  function isOpen(l) { return l.status === 'todo' || l.status === 'done'; }
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
   }
 
   var toastTimer;
@@ -239,17 +633,16 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  // Любая запись в хранилище может бросить QuotaExceededError — ловим и не теряем ввод.
+  function safely(fn, failMsg) {
+    try { fn(); return true; } catch (e) { toast((failMsg || 'Не удалось сохранить') + ': ' + e.message); return false; }
   }
 
   function commit(next, msg) {
-    try {
-      C.save(store, next);
-    } catch (e) {
-      // Например, переполнено хранилище или включён строгий приватный режим.
-      toast('Не удалось сохранить: ' + e.message);
-      return false;
-    }
+    if (!safely(function () { A.saveUserState(store, userId, next); })) return false;
     state = next;
     render();
     if (msg) toast(msg);
@@ -261,114 +654,489 @@
       var name = el.getAttribute('data-err');
       el.textContent = (fields && fields[name]) || '';
       var input = form.elements[name];
-      if (input) input.classList.toggle('invalid', !!(fields && fields[name]));
+      if (input && input.classList) input.classList.toggle('invalid', !!(fields && fields[name]));
     });
   }
 
-  function fillSelect(sel, items, value, firstLabel) {
+  function options(items, value, firstLabel) {
     var html = firstLabel !== undefined ? '<option value="">' + esc(firstLabel) + '</option>' : '';
-    html += items.map(function (it) {
-      return '<option value="' + esc(it.id) + '">' + esc(it.label || it.name) + '</option>';
+    return html + items.map(function (it) {
+      return '<option value="' + esc(it.id) + '"' + (it.id === value ? ' selected' : '') + '>' + esc(it.label || it.name) + '</option>';
     }).join('');
-    sel.innerHTML = html;
-    if (value !== undefined && Array.prototype.some.call(sel.options, function (o) { return o.value === value; })) sel.value = value;
   }
 
-  /* ---------- Рендер ---------- */
+  /* ================= Вход ================= */
+  function showAuth(mode) {
+    $('#app').hidden = true;
+    $('#auth').hidden = false;
+    $('#auth-login').hidden = mode === 'register';
+    $('#auth-register').hidden = mode !== 'register';
+    var list = A.loadAccounts(store);
+    $('#known').hidden = !list.length;
+    $('#known-list').innerHTML = list.map(function (a) {
+      return '<button class="chip" type="button" aria-pressed="false" data-email="' + esc(a.email) + '"><span class="avatar" style="width:24px;height:24px;font-size:11px">' +
+        esc(A.initials(a.name)) + '</span>' + esc(a.email) + '</button>';
+    }).join('');
+    var guest = A.loadUserState(store, A.GUEST_ID);
+    $('#reg-carry-wrap').hidden = !guest.labs.length;
+    $('#reg-carry-n').textContent = guest.labs.length + ' ' + plural(guest.labs.length, 'лаба', 'лабы', 'лаб');
+    window.scrollTo(0, 0);
+  }
+
+  function enter(id) {
+    userId = id;
+    account = id === A.GUEST_ID ? null : A.getAccount(store, id);
+    state = A.loadUserState(store, id);
+    safely(function () { A.setSession(store, id); }, 'Сессия не сохранится');
+    $('#auth').hidden = true;
+    $('#app').hidden = false;
+    var now = today();
+    ui.calYear = now.getFullYear();
+    ui.calMonth = now.getMonth();
+    ui.selected = C.formatDate(now);
+    ui.subject = ''; ui.status = '';
+    route();
+  }
+
+  $('#known-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-email]');
+    if (!b) return;
+    $('#login-form').elements.email.value = b.getAttribute('data-email');
+    $('#login-form').elements.password.focus();
+  });
+
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var btn = f.querySelector('[type=submit]');
+    btn.disabled = true;
+    $('#login-err').textContent = '';
+    A.login(store, f.elements.email.value, f.elements.password.value).then(function (acc) {
+      f.reset();
+      enter(acc.id);
+      toast('Вход выполнен: ' + acc.name);
+    }).catch(function (err) {
+      $('#login-err').textContent = err.message;
+      f.elements.password.select();
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  $('#reg-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var btn = f.querySelector('[type=submit]');
+    var input = { name: f.elements.name.value, group: f.elements.group.value, email: f.elements.email.value, password: f.elements.password.value };
+    var carry = !$('#reg-carry-wrap').hidden && f.elements.carry.checked ? A.loadUserState(store, A.GUEST_ID) : null;
+    btn.disabled = true;
+    A.register(store, input, carry).then(function (acc) {
+      showErrors(f, null);
+      f.reset();
+      if (carry) safely(function () { A.saveUserState(store, A.GUEST_ID, C.emptyState()); });
+      enter(acc.id);
+      toast('Аккаунт создан');
+    }).catch(function (err) {
+      showErrors(f, err.fields || { email: err.message });
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  $('#to-register').addEventListener('click', function () { showAuth('register'); $('#reg-form').elements.name.focus(); });
+  $('#to-login').addEventListener('click', function () { showAuth('login'); $('#login-form').elements.email.focus(); });
+  $('#as-guest').addEventListener('click', function () { enter(A.GUEST_ID); });
+
+  function logout() {
+    safely(function () { A.clearSession(store); });
+    userId = null; account = null; state = C.emptyState();
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    showAuth('login');
+  }
+
+  /* ================= Навигация ================= */
+  function route() {
+    var v = location.hash.slice(1);
+    ui.view = VIEWS.indexOf(v) !== -1 ? v : 'home';
+    document.querySelectorAll('.view').forEach(function (s) { s.hidden = s.getAttribute('data-view') !== ui.view; });
+    document.querySelectorAll('[data-nav]').forEach(function (a) {
+      if (a.getAttribute('data-nav') === ui.view) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    render();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', function () { if (userId) route(); });
+
+  /* ================= Рендер ================= */
+  function labRow(l, now) {
+    var s = subjectById(l.subjectId);
+    var when = '', whenCls = '';
+    // Отсчёт «завтра / через N дн. / просрочена» нужен только несданным лабам.
+    if (l.deadline && isOpen(l)) {
+      var n = C.daysBetween(now, C.parseDate(l.deadline));
+      whenCls = n < 0 ? 'over' : C.isBurning(l, now) ? 'hot' : '';
+      when = C.deadlineLabel(l, now);
+    }
+    var cp = C.checklistProgress(l);
+    var meta = '<span>' + esc(s.name) + '</span>' +
+      (l.deadline ? '<span>до ' + esc(ruDate(l.deadline)) + '</span>' : '<span>без срока</span>') +
+      (when ? '<span class="when ' + whenCls + '">' + esc(when) + '</span>' : '') +
+      (l.variant ? '<span>вариант ' + esc(l.variant) + '</span>' : '') +
+      (cp.total ? '<span class="mini" title="Задания выполнены"><i><b style="width:' + cp.percent + '%"></b></i>' + cp.done + '/' + cp.total + '</span>' : '');
+    return '<li class="lab"><span class="dot" style="background:' + esc(s.color) + '"></span>' +
+      '<button class="lab-open" type="button" data-open="' + esc(l.id) + '"><span class="lab-t">' + esc(l.title) + '</span><span class="meta">' + meta + '</span></button>' +
+      '<select class="status" data-status="' + esc(l.id) + '" data-st="' + l.status + '" aria-label="Статус лабы «' + esc(l.title) + '»">' + options(C.STATUSES, l.status) + '</select></li>';
+  }
+
+  function subjectRows(withTools) {
+    if (!state.subjects.length) return '<li class="muted">Предметов пока нет. Добавь первый, например «Фундаментальная информатика».</li>';
+    return state.subjects.map(function (s) {
+      var p = C.subjectProgress(state, s.id);
+      var count = '<span class="count">' + p.defended + ' из ' + p.total + '</span>';
+      var lead = withTools
+        ? '<button class="swatch" type="button" data-color="' + esc(s.id) + '" style="background:' + esc(s.color) + '" aria-label="Сменить цвет предмета «' + esc(s.name) + '»"></button>'
+        : '<span class="dot" style="background:' + esc(s.color) + '"></span>';
+      var tail = withTools
+        ? '<span class="row" style="gap:0;flex-wrap:nowrap"><button class="icon-btn" type="button" data-rename="' + esc(s.id) + '" aria-label="Переименовать «' + esc(s.name) + '»"><svg width="16" height="16"><use href="#i-pen"/></svg></button>' +
+          '<button class="icon-btn" type="button" data-del-subj="' + esc(s.id) + '" aria-label="Удалить «' + esc(s.name) + '»"><svg width="16" height="16"><use href="#i-x"/></svg></button></span>'
+        : count;
+      return '<li class="subj">' + lead + '<span class="name">' + esc(s.name) + (withTools ? ' ' + count : '') + '</span>' + tail +
+        '<span class="track" title="Защищено ' + p.percent + '%"><i style="width:' + p.percent + '%;background:' + esc(s.color) + '"></i></span></li>';
+    }).join('');
+  }
+
+  function emptyNoLabs() {
+    return '<b>Лаб пока нет</b>Добавь предмет и первую лабу или посмотри, как всё выглядит на примере.' +
+      '<div class="row"><button class="btn small peach" type="button" data-new-lab>Добавить лабу</button><button class="btn small" type="button" data-demo>Загрузить пример</button></div>';
+  }
+
   function render() {
+    if (!userId) return;
     var now = today();
     var st = C.stats(state, now);
-    var wb = C.weekBounds(now);
+    var name = account ? account.name : 'Гость';
+    var parts = name.split(/\s+/);
+    $('#me-name').textContent = name;
+    $('#me-avatar').textContent = account ? A.initials(account.name) : 'Г';
 
-    $('#today').textContent = 'Сегодня ' + now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('#week-range').textContent = '(' + wb.monday.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' – ' + wb.sunday.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ')';
+    var newLabBtn = '<button class="btn peach" type="button" data-new-lab>Новая лаба</button>';
+    var hero = {
+      home: ['Привет, ' + (account ? (parts[1] || parts[0]) : 'гость'),
+        cap(now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })) + '. ' +
+        (st.burning ? 'На этой неделе горит ' + st.burning + ' ' + plural(st.burning, 'лаба', 'лабы', 'лаб') + '.' : 'На этой неделе ничего не горит.'), newLabBtn],
+      labs: ['Лабы', st.total + ' ' + plural(st.total, 'работа', 'работы', 'работ') + ', защищено ' + st.defendedPercent + '%', newLabBtn],
+      calendar: ['Календарь', 'Сроки сдачи по дням. Нажми на день, чтобы увидеть его лабы.', newLabBtn],
+      profile: ['Профиль', account ? 'Личный кабинет и статистика семестра' : 'Гостевой режим: данные хранятся без пароля', '']
+    }[ui.view];
+    $('#hero-title').textContent = hero[0];
+    $('#hero-sub').textContent = hero[1];
+    $('#hero-act').innerHTML = hero[2];
+    renderWeek(now);
+
+    if (ui.view === 'home') renderHome(now, st);
+    if (ui.view === 'labs') renderLabs(now);
+    if (ui.view === 'calendar') renderCalendar(now);
+    if (ui.view === 'profile') renderProfile(now, st);
+  }
+
+  function renderWeek(now) {
+    var box = $('#week');
+    box.hidden = ui.view !== 'home';
+    if (box.hidden) return;
+    var wb = C.weekBounds(now);
+    var byDate = C.labsByDate(state);
+    var todayStr = C.formatDate(now);
+    var names = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+    var html = '';
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(wb.monday.getFullYear(), wb.monday.getMonth(), wb.monday.getDate() + i);
+      var ds = C.formatDate(d);
+      var open = (byDate[ds] || []).filter(isOpen);
+      html += '<button type="button" class="wd' + (ds === todayStr ? ' today' : '') + '" data-day="' + ds + '" aria-label="' +
+        esc(d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })) + (open.length ? ', сроков: ' + open.length : '') + '">' +
+        '<small>' + names[i] + '</small><b>' + d.getDate() + '</b><span class="dots">' + open.slice(0, 3).map(function () { return '<i></i>'; }).join('') + '</span></button>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderHome(now, st) {
+    var wb = C.weekBounds(now);
+    $('#week-range').textContent = wb.monday.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' – ' + wb.sunday.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    var hot = C.burningLabs(state, now);
+    $('#hot-list').innerHTML = hot.map(function (l) { return labRow(l, now); }).join('');
+    var empty = $('#hot-empty');
+    empty.hidden = hot.length > 0;
+    empty.innerHTML = state.labs.length
+      ? '<b>Ничего не горит</b>Лабы с ближайшими сроками уже сданы. Следующие сроки — в календаре.<div class="row"><a class="btn small" href="#calendar">Открыть календарь</a></div>'
+      : emptyNoLabs();
     $('#st-burning').textContent = st.burning;
     $('#st-overdue').textContent = st.overdue;
     $('#st-total').textContent = st.total;
     $('#st-defended').textContent = st.defendedPercent + '%';
+    $('#home-subjects').innerHTML = subjectRows(false);
+  }
 
-    // Горит на этой неделе
-    var hot = C.burningLabs(state, now);
-    $('#hot-list').innerHTML = hot.map(function (l) {
-      var s = subjectById(l.subjectId);
-      var overdue = C.daysBetween(now, C.parseDate(l.deadline)) < 0;
-      var statusLabel = C.STATUSES.filter(function (x) { return x.id === l.status; })[0].label.toLowerCase();
-      return '<li class="hot-item' + (overdue ? ' overdue' : '') + '">' +
-        '<span class="dot" style="background:' + esc(s.color) + '"></span>' +
-        '<span><b>' + esc(l.title) + '</b> <span class="muted">· ' + esc(s.name) + ' · ' + statusLabel + '</span></span>' +
-        '<span class="when">' + esc(C.deadlineLabel(l, now)) + '</span></li>';
+  function renderLabs(now) {
+    $('#f-subjects').innerHTML = '<button class="chip" type="button" aria-pressed="' + (!ui.subject) + '" data-f-subject="">Все предметы</button>' +
+      state.subjects.map(function (s) {
+        return '<button class="chip" type="button" aria-pressed="' + (ui.subject === s.id) + '" data-f-subject="' + esc(s.id) + '"><span class="dot" style="background:' + esc(s.color) + '"></span>' + esc(s.name) + '</button>';
+      }).join('');
+    $('#f-statuses').innerHTML = '<button class="chip" type="button" aria-pressed="' + (!ui.status) + '" data-f-status="">Все статусы</button>' +
+      C.STATUSES.map(function (s) {
+        return '<button class="chip" type="button" aria-pressed="' + (ui.status === s.id) + '" data-f-status="' + s.id + '">' + s.label + '</button>';
+      }).join('');
+    $('#f-sort').textContent = ui.sort === 'asc' ? 'Срок: сначала ближние' : 'Срок: сначала дальние';
+    var list = C.sortByDeadline(C.filterLabs(state, { query: $('#f-query').value, subjectId: ui.subject, status: ui.status }), ui.sort);
+    $('#labs').innerHTML = list.map(function (l) { return labRow(l, now); }).join('');
+    var empty = $('#labs-empty');
+    empty.hidden = list.length > 0;
+    empty.innerHTML = state.labs.length
+      ? '<b>Под фильтр ничего не подошло</b>Измени запрос или сбрось фильтры.<div class="row"><button class="btn small" type="button" data-reset-filters>Сбросить фильтры</button></div>'
+      : emptyNoLabs();
+    $('#subjects').innerHTML = subjectRows(true);
+  }
+
+  function renderCalendar(now) {
+    var first = new Date(ui.calYear, ui.calMonth, 1);
+    $('#cal-title').textContent = cap(first.toLocaleDateString('ru-RU', { month: 'long' })) + ' ' + ui.calYear;
+    var byDate = C.labsByDate(state);
+    var todayStr = C.formatDate(now);
+    var html = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(function (d) { return '<div class="wdn">' + d + '</div>'; }).join('');
+    C.monthGrid(ui.calYear, ui.calMonth).forEach(function (week) {
+      week.forEach(function (c) {
+        var labs = byDate[c.date] || [];
+        var open = labs.filter(isOpen);
+        var cls = 'day';
+        if (!c.inMonth) cls += ' out';
+        if (labs.length) cls += open.length ? (c.date < todayStr ? ' over' : ' hot') : ' has';
+        if (c.date === todayStr) cls += ' today';
+        var dots = labs.slice(0, 3).map(function (l) { return '<i style="background:' + esc(subjectById(l.subjectId).color) + '"></i>'; }).join('');
+        html += '<button type="button" class="' + cls + '" data-day="' + c.date + '" aria-pressed="' + (c.date === ui.selected) + '" aria-label="' +
+          esc(ruDate(c.date, { day: 'numeric', month: 'long' })) + (labs.length ? ', лаб: ' + labs.length : '') + '">' + c.day + '<span class="dots">' + dots + '</span></button>';
+      });
+    });
+    $('#cal-grid').innerHTML = html;
+    var dayLabs = C.sortByDeadline(C.labsOnDate(state, ui.selected), 'asc');
+    $('#day-title').textContent = cap(ruDate(ui.selected, { weekday: 'long', day: 'numeric', month: 'long' }));
+    $('#day-list').innerHTML = dayLabs.map(function (l) { return labRow(l, now); }).join('');
+    var empty = $('#day-empty');
+    empty.hidden = dayLabs.length > 0;
+    empty.innerHTML = state.labs.length
+      ? '<b>В этот день сдавать нечего</b>Выбери день с отметкой или добавь лабу на эту дату.<div class="row"><button class="btn small" type="button" data-new-lab="' + ui.selected + '">Лаба на этот день</button></div>'
+      : emptyNoLabs();
+  }
+
+  function renderProfile(now, st) {
+    var course = account ? A.courseFromGroup(account.group) : null;
+    var sem = A.semester(course, now);
+    $('#pcard').innerHTML = account
+      ? '<span class="avatar">' + esc(A.initials(account.name)) + '</span><div class="info"><h2>' + esc(account.name) + '</h2>' +
+        '<div class="muted">' + esc(account.email) + '</div><div class="tags"><span class="tag">' + esc(account.group) + '</span>' +
+        (course ? '<span class="tag">' + course + ' курс</span><span class="tag">' + sem + ' семестр</span>' : '') + '</div>' +
+        '<div class="row" style="margin-top:16px"><button class="btn small peach" type="button" id="edit-profile">Изменить профиль</button><button class="btn small" type="button" id="change-password">Сменить пароль</button><button class="btn small" type="button" id="logout">Выйти</button></div></div>'
+      : '<span class="avatar">Г</span><div class="info"><h2>Гость</h2><div class="muted">Лабы гостя хранятся в этом браузере без пароля.</div>' +
+        '<div class="row" style="margin-top:16px"><button class="btn small peach" type="button" id="guest-register">Создать аккаунт</button><button class="btn small" type="button" id="logout">Выйти из гостевого режима</button></div></div>';
+    $('#p-total').textContent = st.total;
+    $('#p-defended').textContent = st.defendedPercent + '%';
+    $('#p-burning').textContent = st.burning;
+    $('#p-overdue').textContent = st.overdue;
+    var colors = { todo: 'var(--st-todo)', done: 'var(--st-done)', submitted: 'var(--st-submitted)', defended: 'var(--st-defended)' };
+    $('#p-bar').innerHTML = st.total ? C.STATUSES.map(function (s) {
+      return st.byStatus[s.id] ? '<i style="width:' + (st.byStatus[s.id] * 100 / st.total) + '%;background:' + colors[s.id] + '" title="' + s.label + ': ' + st.byStatus[s.id] + '"></i>' : '';
+    }).join('') : '';
+    $('#p-legend').innerHTML = C.STATUSES.map(function (s) {
+      return '<span><i style="background:' + colors[s.id] + '"></i>' + s.label + ': ' + st.byStatus[s.id] + '</span>';
     }).join('');
-    $('#hot-empty').hidden = hot.length > 0;
+    $('#p-subjects').innerHTML = subjectRows(false);
+    $('#acc-danger').innerHTML = account ? '<button class="btn small danger" type="button" id="delete-account">Удалить аккаунт</button>' : '';
+    $('#storage-note').textContent = persistent
+      ? 'Лабы хранятся в localStorage этого браузера. Экспорт сохраняет их в файл, импорт загружает обратно.'
+      : 'Браузер запретил хранение: после закрытия вкладки данные пропадут. Сохрани их через экспорт.';
+  }
 
-    // Предметы
-    $('#subjects').innerHTML = state.subjects.length ? state.subjects.map(function (s) {
-      var p = C.subjectProgress(state, s.id);
-      return '<li class="subj"><span class="dot" style="background:' + esc(s.color) + '"></span>' +
-        '<span>' + esc(s.name) + ' <span class="muted">· ' + p.defended + '/' + p.total + ' защищено</span></span>' +
-        '<span class="row" style="gap:2px"><button class="btn ghost small" data-act="rename-subj" data-id="' + esc(s.id) + '" title="Переименовать">✎</button>' +
-        '<button class="btn ghost small danger" data-act="del-subj" data-id="' + esc(s.id) + '" title="Удалить">✕</button></span>' +
-        '<span class="bar"><i style="width:' + p.percent + '%"></i></span></li>';
-    }).join('') : '<li class="muted">Добавьте первый предмет, например «Фундаментальная информатика».</li>';
+  /* ================= Карточка лабы ================= */
+  function currentChecklist() { return editingId ? (labById(editingId).checklist || []) : draftChecklist; }
 
-    // Селекты
-    var addForm = $('#add-form');
-    fillSelect(addForm.elements.subjectId, state.subjects, addForm.elements.subjectId.value || (state.subjects[0] && state.subjects[0].id), state.subjects.length ? undefined : '— сначала добавьте предмет —');
-    var fSubj = $('#f-subject').value;
-    fillSelect($('#f-subject'), state.subjects, fSubj, 'Все предметы');
-
-    // Список лаб
-    var list = C.filterLabs(state, { query: $('#f-query').value, subjectId: $('#f-subject').value, status: $('#f-status').value });
-    if (!state.labs.length) {
-      $('#labs').innerHTML = '<div class="empty">Лаб пока нет. Добавьте предмет и первую лабу или нажмите «Загрузить пример».</div>';
-      return;
-    }
-    if (!list.length) {
-      $('#labs').innerHTML = '<div class="empty">Под фильтр ничего не подошло.</div>';
-      return;
-    }
-    $('#labs').innerHTML = state.subjects.map(function (s) {
-      var labs = list.filter(function (l) { return l.subjectId === s.id; })
-        .sort(function (a, b) { return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1; });
-      if (!labs.length) return '';
-      return '<div class="group"><h3><span class="dot" style="background:' + esc(s.color) + '"></span>' + esc(s.name) + '</h3>' +
-        labs.map(function (l) {
-          var burning = C.isBurning(l, now);
-          var seg = C.STATUSES.map(function (x) {
-            return '<button data-act="status" data-id="' + esc(l.id) + '" data-s="' + x.id + '" aria-pressed="' + (l.status === x.id) + '">' + x.label + '</button>';
-          }).join('');
-          return '<div class="lab"><div><div class="t">' + esc(l.title) + '</div><div class="meta">' +
-            (l.deadline ? 'до ' + ruDate(l.deadline) +
-              // Для сданных и защищённых лаб отсчёт срока уже не важен.
-              (l.status === 'todo' || l.status === 'done' ? ' · <span class="' + (burning ? 'burn' : '') + '">' + esc(C.deadlineLabel(l, now)) + '</span>' : '')
-              : 'без срока') +
-            (l.note ? ' · ' + esc(l.note) : '') + '</div></div>' +
-            '<div class="seg" role="group" aria-label="Статус">' + seg + '</div>' +
-            '<div class="row" style="gap:2px"><button class="btn ghost small" data-act="edit" data-id="' + esc(l.id) + '" title="Изменить">✎</button>' +
-            '<button class="btn ghost small danger" data-act="del" data-id="' + esc(l.id) + '" title="Удалить">✕</button></div></div>';
-        }).join('') + '</div>';
+  function renderChecklist() {
+    var list = currentChecklist();
+    var cp = C.checklistProgress({ checklist: list });
+    $('#cl-count').textContent = cp.total ? cp.done + '/' + cp.total : 'пунктов нет';
+    $('#cl-mini').hidden = !cp.total;
+    $('#cl-mini b').style.width = cp.percent + '%';
+    $('#cl-list').innerHTML = list.map(function (it, i) {
+      var key = editingId ? it.id : String(i);
+      return '<li class="' + (it.done ? 'done' : '') + '"><label><input type="checkbox" data-cl-toggle="' + esc(key) + '"' + (it.done ? ' checked' : '') +
+        '><span class="txt">' + esc(it.text) + '</span></label>' +
+        '<button class="icon-btn" type="button" data-cl-del="' + esc(key) + '" aria-label="Удалить пункт «' + esc(it.text) + '»"><svg width="14" height="14"><use href="#i-x"/></svg></button></li>';
     }).join('');
   }
 
-  /* ---------- События ---------- */
-  fillSelect($('#add-form').elements.status, C.STATUSES, 'todo');
-  fillSelect($('#f-status'), C.STATUSES, '', 'Все статусы');
+  function openLab(id, presetDate) {
+    if (!state.subjects.length && !id) {
+      toast('Сначала добавь предмет');
+      location.hash = '#labs';
+      setTimeout(function () { $('#subj-form').elements.name.focus(); }, 50);
+      return;
+    }
+    var l = id ? labById(id) : null;
+    var f = $('#lab-form');
+    editingId = id || null;
+    draftChecklist = [];
+    showErrors(f, null);
+    $('#cl-err').textContent = '';
+    $('#cl-input').value = '';
+    f.elements.subjectId.innerHTML = options(state.subjects, l ? l.subjectId : (ui.subject || state.subjects[0].id));
+    f.elements.title.value = l ? l.title : '';
+    f.elements.deadline.value = l ? l.deadline : (presetDate || '');
+    f.elements.variant.value = l ? l.variant : '';
+    f.elements.teacher.value = l ? l.teacher : '';
+    f.elements.note.value = l ? l.note : '';
+    var cur = l ? l.status : 'todo';
+    $('#lab-status').innerHTML = '<legend>Статус</legend>' + C.STATUSES.map(function (s) {
+      return '<label><input type="radio" name="status" value="' + s.id + '"' + (s.id === cur ? ' checked' : '') + '><span>' + s.label + '</span></label>';
+    }).join('');
+    $('#lab-dlg-title').textContent = l ? 'Карточка лабы' : 'Новая лаба';
+    $('#lab-delete').hidden = !l;
+    $('#lab-save').textContent = l ? 'Сохранить' : 'Создать';
+    updateDlgDot();
+    renderChecklist();
+    $('#lab-dialog').showModal();
+    if (!l) f.elements.title.focus();
+    else f.querySelector('[data-close]').focus();
+  }
 
-  $('#add-form').addEventListener('submit', function (e) {
+  function updateDlgDot() {
+    var s = subjectById($('#lab-form').elements.subjectId.value);
+    $('#lab-dlg-dot').style.background = s ? s.color : 'transparent';
+  }
+  $('#lab-form').elements.subjectId.addEventListener('change', updateDlgDot);
+
+  $('#lab-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target;
-    var input = { title: f.elements.title.value, subjectId: f.elements.subjectId.value, deadline: f.elements.deadline.value, status: f.elements.status.value, note: f.elements.note.value };
+    var input = {
+      title: f.elements.title.value, subjectId: f.elements.subjectId.value, deadline: f.elements.deadline.value,
+      status: f.elements.status.value, variant: f.elements.variant.value, teacher: f.elements.teacher.value, note: f.elements.note.value
+    };
     try {
-      var next = C.addLab(state, input);
+      var next = editingId ? C.updateLab(state, editingId, input) : C.addLab(state, Object.assign(input, { checklist: draftChecklist }));
       showErrors(f, null);
-      if (commit(next, 'Лаба добавлена')) {
-        f.elements.title.value = '';
-        f.elements.note.value = '';
-        f.elements.title.focus();
-      }
+      if (commit(next, editingId ? 'Изменения сохранены' : 'Лаба добавлена')) $('#lab-dialog').close();
     } catch (err) {
       showErrors(f, err.fields || { title: err.message });
     }
   });
+
+  function addChecklist() {
+    var input = $('#cl-input');
+    try {
+      if (editingId) {
+        if (!commit(C.addChecklistItem(state, editingId, input.value))) return;
+      } else {
+        var t = input.value.trim();
+        if (!t) throw new Error('Введи текст пункта');
+        draftChecklist = draftChecklist.concat([{ text: t.slice(0, 140), done: false }]);
+      }
+      input.value = '';
+      $('#cl-err').textContent = '';
+      renderChecklist();
+      input.focus();
+    } catch (err) {
+      $('#cl-err').textContent = err.message;
+    }
+  }
+  $('#cl-add').addEventListener('click', addChecklist);
+  $('#cl-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addChecklist(); }
+  });
+  $('#cl-list').addEventListener('change', function (e) {
+    var key = e.target.getAttribute('data-cl-toggle');
+    if (key === null) return;
+    if (editingId) commit(C.toggleChecklistItem(state, editingId, key));
+    else draftChecklist = draftChecklist.map(function (it, i) { return String(i) === key ? Object.assign({}, it, { done: !it.done }) : it; });
+    renderChecklist();
+  });
+  $('#cl-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cl-del]');
+    if (!b) return;
+    var key = b.getAttribute('data-cl-del');
+    if (editingId) commit(C.removeChecklistItem(state, editingId, key));
+    else draftChecklist = draftChecklist.filter(function (it, i) { return String(i) !== key; });
+    renderChecklist();
+  });
+
+  $('#lab-delete').addEventListener('click', function () {
+    var l = labById(editingId);
+    if (l && confirm('Удалить «' + l.title + '»?') && commit(C.removeLab(state, l.id), 'Лаба удалена')) $('#lab-dialog').close();
+  });
+
+  /* ================= Общие клики ================= */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b;
+    if ((b = t.closest('[data-close]'))) { b.closest('dialog').close(); return; }
+    if ((b = t.closest('[data-open]'))) { openLab(b.getAttribute('data-open')); return; }
+    if ((b = t.closest('[data-new-lab]'))) { openLab(null, b.getAttribute('data-new-lab') || ''); return; }
+    if ((b = t.closest('[data-demo]'))) { loadDemo(); return; }
+    if ((b = t.closest('[data-day]'))) {
+      ui.selected = b.getAttribute('data-day');
+      var d = C.parseDate(ui.selected);
+      ui.calYear = d.getFullYear(); ui.calMonth = d.getMonth();
+      if (ui.view !== 'calendar') location.hash = '#calendar'; else render();
+      return;
+    }
+    if ((b = t.closest('[data-f-subject]'))) { ui.subject = b.getAttribute('data-f-subject'); render(); return; }
+    if ((b = t.closest('[data-f-status]'))) { ui.status = b.getAttribute('data-f-status'); render(); return; }
+    if ((b = t.closest('[data-reset-filters]'))) { ui.subject = ''; ui.status = ''; $('#f-query').value = ''; render(); return; }
+    if ((b = t.closest('[data-color]'))) {
+      var sid = b.getAttribute('data-color');
+      var i = C.PALETTE.indexOf(subjectById(sid).color);
+      commit(C.setSubjectColor(state, sid, C.PALETTE[(i + 1) % C.PALETTE.length]));
+      return;
+    }
+    if ((b = t.closest('[data-rename]'))) {
+      var rid = b.getAttribute('data-rename');
+      var name = prompt('Новое название предмета', subjectById(rid).name);
+      if (name === null) return;
+      try { commit(C.renameSubject(state, rid, name), 'Предмет переименован'); } catch (err) { toast(err.message); }
+      return;
+    }
+    if ((b = t.closest('[data-del-subj]'))) {
+      var did = b.getAttribute('data-del-subj');
+      var n = C.subjectProgress(state, did).total;
+      if (confirm('Удалить предмет «' + subjectById(did).name + '»' + (n ? ' и ' + n + ' ' + plural(n, 'его лабу', 'его лабы', 'его лаб') : '') + '?')) {
+        if (ui.subject === did) ui.subject = '';
+        commit(C.removeSubject(state, did), 'Предмет удалён');
+      }
+      return;
+    }
+    if (t.closest('#logout')) { logout(); return; }
+    if (t.closest('#guest-register')) { logout(); showAuth('register'); return; }
+    if (t.closest('#edit-profile')) {
+      var pf = $('#profile-form');
+      pf.elements.name.value = account.name;
+      pf.elements.group.value = account.group;
+      showErrors(pf, null);
+      $('#profile-dialog').showModal();
+      return;
+    }
+    if (t.closest('#change-password')) { $('#password-form').reset(); showErrors($('#password-form'), null); $('#password-dialog').showModal(); return; }
+    if (t.closest('#delete-account')) { $('#delete-form').reset(); showErrors($('#delete-form'), null); $('#delete-dialog').showModal(); return; }
+  });
+
+  // Смена статуса прямо из списка.
+  document.addEventListener('change', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-status');
+    if (!id) return;
+    commit(C.setStatus(state, id, e.target.value), 'Статус: ' + statusLabel(e.target.value).toLowerCase());
+  });
+
+  $('#f-query').addEventListener('input', render);
+  $('#f-sort').addEventListener('click', function () { ui.sort = ui.sort === 'asc' ? 'desc' : 'asc'; render(); });
+  $('#cal-prev').addEventListener('click', function () { shiftMonth(-1); });
+  $('#cal-next').addEventListener('click', function () { shiftMonth(1); });
+  function shiftMonth(n) {
+    var d = new Date(ui.calYear, ui.calMonth + n, 1);
+    ui.calYear = d.getFullYear(); ui.calMonth = d.getMonth();
+    render();
+  }
 
   $('#subj-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -377,67 +1145,55 @@
       var next = C.addSubject(state, input.value);
       $('#subj-err').textContent = '';
       input.classList.remove('invalid');
-      if (commit(next, 'Предмет добавлен')) {
-        $('#add-form').elements.subjectId.value = next.subjects[next.subjects.length - 1].id;
-        render();
-        input.value = '';
-      }
+      if (commit(next, 'Предмет добавлен')) input.value = '';
     } catch (err) {
       $('#subj-err').textContent = err.message;
       input.classList.add('invalid');
     }
   });
 
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
-    var id = b.getAttribute('data-id');
-    var act = b.getAttribute('data-act');
-    if (act === 'status') {
-      var label = b.textContent;
-      commit(C.setStatus(state, id, b.getAttribute('data-s')), 'Статус: ' + label.toLowerCase());
-    } else if (act === 'del') {
-      var lab = state.labs.filter(function (l) { return l.id === id; })[0];
-      if (confirm('Удалить «' + lab.title + '»?')) commit(C.removeLab(state, id), 'Лаба удалена');
-    } else if (act === 'edit') {
-      openEdit(id);
-    } else if (act === 'del-subj') {
-      var s = subjectById(id);
-      var n = C.subjectProgress(state, id).total;
-      if (confirm('Удалить предмет «' + s.name + '»' + (n ? ' и ' + n + ' его лаб(ы)' : '') + '?')) commit(C.removeSubject(state, id), 'Предмет удалён');
-    } else if (act === 'rename-subj') {
-      var name = prompt('Новое название предмета', subjectById(id).name);
-      if (name === null) return;
-      try { commit(C.renameSubject(state, id, name), 'Предмет переименован'); } catch (err) { toast(err.message); }
-    }
-  });
-
-  function openEdit(id) {
-    var l = state.labs.filter(function (x) { return x.id === id; })[0];
-    var f = $('#edit-form');
-    editingId = id;
-    fillSelect(f.elements.subjectId, state.subjects, l.subjectId);
-    f.elements.title.value = l.title;
-    f.elements.deadline.value = l.deadline;
-    f.elements.note.value = l.note;
-    showErrors(f, null);
-    $('#edit-dialog').showModal();
-  }
-
-  $('#edit-ok').addEventListener('click', function (e) {
+  /* ================= Профиль ================= */
+  $('#profile-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = $('#edit-form');
+    var f = e.target;
     try {
-      var next = C.updateLab(state, editingId, { title: f.elements.title.value, subjectId: f.elements.subjectId.value, deadline: f.elements.deadline.value, note: f.elements.note.value });
-      if (commit(next, 'Изменения сохранены')) $('#edit-dialog').close();
+      account = A.updateProfile(store, userId, { name: f.elements.name.value, group: f.elements.group.value });
     } catch (err) {
-      showErrors(f, err.fields || { title: err.message });
+      if (err.fields) showErrors(f, err.fields);
+      else toast('Не удалось сохранить: ' + err.message);
+      return;
     }
+    $('#profile-dialog').close();
+    render();
+    toast('Профиль сохранён');
   });
 
-  ['#f-query', '#f-subject', '#f-status'].forEach(function (sel) {
-    $(sel).addEventListener('input', render);
+  $('#password-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    A.changePassword(store, userId, f.elements.oldPassword.value, f.elements.newPassword.value).then(function () {
+      $('#password-dialog').close();
+      toast('Пароль изменён');
+    }).catch(function (err) { showErrors(f, err.fields || { newPassword: err.message }); });
   });
+
+  $('#delete-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    A.login(store, account.email, f.elements.password.value).then(function () {
+      if (!safely(function () { A.deleteAccount(store, userId); }, 'Не удалось удалить')) return;
+      $('#delete-dialog').close();
+      logout();
+      toast('Аккаунт удалён');
+    }, function () { showErrors(f, { password: 'Пароль неверный' }); });
+  });
+
+  /* ================= Данные ================= */
+  function loadDemo() {
+    if (state.labs.length && !confirm('Заменить текущие данные примером?')) return;
+    commit(C.demoState(today()), 'Загружен пример');
+  }
+  $('#demo').addEventListener('click', loadDemo);
 
   $('#export').addEventListener('click', function () {
     var blob = new Blob([C.exportJson(state)], { type: 'application/json' });
@@ -445,7 +1201,7 @@
     a.href = URL.createObjectURL(blob);
     a.download = 'labtrack-' + C.formatDate(today()) + '.json';
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
   $('#import').addEventListener('change', function (e) {
@@ -455,28 +1211,32 @@
       try {
         var next = C.importJson(text);
         if (state.labs.length && !confirm('Заменить текущие данные (' + state.labs.length + ' лаб) данными из файла?')) return;
-        commit(next, 'Загружено: ' + next.labs.length + ' лаб');
+        commit(next, 'Загружено: ' + next.labs.length + ' ' + plural(next.labs.length, 'лаба', 'лабы', 'лаб'));
       } catch (err) {
         toast(err.message);
       }
     }).finally(function () { e.target.value = ''; });
   });
 
-  $('#demo').addEventListener('click', function () {
-    if (state.labs.length && !confirm('Заменить текущие данные примером?')) return;
-    commit(C.demoState(today()), 'Загружен пример');
-  });
-
   $('#clear').addEventListener('click', function () {
-    if (confirm('Удалить все предметы и лабы из этого браузера?')) commit(C.emptyState(), 'Данные очищены');
+    if (confirm('Удалить все предметы и лабы этого профиля?')) commit(C.emptyState(), 'Данные очищены');
   });
 
-  // Если данные поменяли в другой вкладке — подхватываем их.
+  // Данные поменяли в другой вкладке — подхватываем.
   window.addEventListener('storage', function (e) {
-    if (e.key === C.STORAGE_KEY) { state = C.load(store); render(); }
+    if (!userId) return;
+    if (e.key === A.userKey(userId)) { state = A.loadUserState(store, userId); render(); }
+    if (e.key === A.SESSION_KEY && A.getSession(store) !== userId) logout();
   });
 
-  render();
+  /* ================= Запуск ================= */
+  try {
+    if (A.migrateV1(store)) setTimeout(function () { toast('Данные прошлой версии перенесены в гостевой профиль'); }, 400);
+  } catch (e) { /* миграция не должна мешать запуску: старые данные остаются под labtrack.v1 */ }
+  if (!persistent) setTimeout(function () { toast('Браузер запретил хранение: данные пропадут после закрытия вкладки'); }, 300);
+
+  var sid = A.getSession(store);
+  if (sid) enter(sid); else showAuth('login');
 })();
 </script>
 </body>

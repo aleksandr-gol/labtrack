@@ -2,161 +2,434 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>ЛабТрек — питч</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛабТрек: питч курсовой</title>
+<link rel="icon" href="design/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="design/tokens.css">
 <style>
-  @page { size: 1280px 720px; margin: 0; }
-  :root { --accent:#2563eb; --hot:#dc2626; --text:#172033; --muted:#5b6782; --bg:#f4f6fa; --ok:#16a34a; --warn:#d97706; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: #1e2433; font: 24px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); }
-  .slide { width: 1280px; height: 720px; margin: 24px auto; background: #fff; padding: 64px 80px; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
-  @media print { html, body { background: #fff; } .slide { margin: 0; } .hint { display: none; } }
-  h1 { font-size: 64px; margin: 0 0 12px; letter-spacing: -1px; }
-  h2 { font-size: 44px; margin: 0 0 32px; letter-spacing: -.5px; }
-  p { margin: 0 0 18px; }
-  .muted { color: var(--muted); }
-  .num { position: absolute; right: 40px; bottom: 28px; color: var(--muted); font-size: 18px; }
-  .kicker { color: var(--accent); font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; }
-  .title { background: linear-gradient(135deg, #eef3ff, #fff 60%); }
-  .logo { display: inline-grid; place-items: center; width: 84px; height: 84px; border-radius: 22px; background: var(--accent); color: #fff; font-size: 48px; margin-bottom: 28px; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-  .card { background: var(--bg); border-radius: 18px; padding: 24px 28px; }
-  .card b { display: block; font-size: 26px; margin-bottom: 6px; }
-  ul { margin: 0; padding-left: 28px; } li { margin-bottom: 12px; }
-  .quote { border-left: 6px solid var(--accent); padding: 6px 0 6px 22px; margin-bottom: 18px; font-style: italic; }
-  .status { display: inline-block; padding: 6px 16px; border-radius: 10px; color: #fff; font-weight: 600; margin-right: 8px; }
-  .shot { position: absolute; right: 60px; top: 190px; width: 600px; border-radius: 14px; box-shadow: 0 12px 40px rgba(15,23,42,.18); }
-  .big { font-size: 96px; font-weight: 800; line-height: 1; }
-  .hot { color: var(--hot); }
-  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .hint { text-align: center; color: #9aa3b5; font-size: 16px; margin: 8px 0 24px; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--ink); font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; overflow: hidden; }
+svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- сцена ---------- */
+.slide { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; margin: -360px 0 0 -640px;
+  transform: scale(var(--k, 1)); background: var(--paper); overflow: hidden; display: none; font-size: 22px; line-height: 1.35; }
+.slide.on { display: block; }
+.slide.cream { background: var(--cream); }
+
+/* ---------- метки ---------- */
+.brand { position: absolute; left: 48px; top: 30px; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.2px; z-index: 3; }
+.brand svg { width: 28px; height: 28px; }
+.pg { position: absolute; right: 48px; bottom: 26px; font-weight: 700; font-size: 18px; color: var(--muted); z-index: 3; }
+
+/* ---------- текст ---------- */
+.title { position: absolute; left: 72px; right: 72px; top: 84px; margin: 0; font-size: 44px; line-height: 1.12; font-weight: 800; letter-spacing: -1px; }
+.title em { font-style: normal; background: linear-gradient(transparent 58%, var(--peach) 58%, var(--peach) 92%, transparent 92%); padding: 0 2px; }
+.cap { font-size: 20px; color: var(--ink-3); line-height: 1.3; }
+.muted { color: var(--muted); }
+b, strong { font-weight: 800; }
+
+/* ---------- компоненты продукта ---------- */
+.pill { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: var(--radius-pill); border: var(--stroke) solid var(--line); font-weight: 700; font-size: 21px; background: var(--paper); white-space: nowrap; }
+.pill.primary { background: var(--peach); }
+.pill.dark { background: var(--ink); color: var(--paper); }
+.card { background: var(--cream); border: var(--stroke) solid var(--line); border-radius: var(--radius-card); padding: 22px 26px; }
+.card.dark { background: var(--ink); color: var(--paper); }
+
+.st-todo { background: var(--st-todo); } .st-done { background: var(--st-done); }
+.st-submitted { background: var(--st-submitted); } .st-defended { background: var(--st-defended); color: var(--paper); }
+
+/* блок «Горит» */
+.hot { position: relative; background: var(--ink); color: var(--paper); border-radius: var(--radius-card) var(--radius-card) 0 0; padding: 26px 28px 6px; }
+.hot h4 { margin: 0 0 16px; font-size: 24px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.hot h4 .count { margin-left: auto; background: var(--peach); color: var(--ink); border-radius: var(--radius-pill); padding: 2px 14px; font-size: 20px; }
+.hot .row { display: flex; align-items: center; gap: 14px; background: var(--ink-2); border: var(--stroke) solid var(--ink-3); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 10px; }
+.hot .row .t { font-weight: 700; font-size: 20px; }
+.hot .row .s { font-size: 18px; color: var(--muted); }
+.hot .row .when { margin-left: auto; border-radius: var(--radius-pill); padding: 4px 14px; font-weight: 800; font-size: 18px; background: var(--peach-soft); color: var(--ink); white-space: nowrap; }
+.hot .row .when.late { background: var(--peach-strong); }
+.hot-drip { display: block; width: 100%; height: 56px; margin-top: -1px; }
+svg[data-drops] path, svg[data-drops] circle { fill: var(--ink); }
+
+/* рамки скриншотов */
+.frame { background: var(--paper); border: var(--stroke) solid var(--line); border-radius: var(--radius-card); overflow: hidden; box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 18%, transparent); }
+.frame .bar { height: 30px; border-bottom: var(--stroke) solid var(--line); display: flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--cream); }
+.frame .bar i { width: 10px; height: 10px; border-radius: 50%; border: var(--stroke) solid var(--line); }
+.frame img { display: block; width: 100%; height: calc(100% - 30px); object-fit: cover; object-position: top center; }
+.phone { position: absolute; background: var(--ink); border-radius: 40px; padding: 12px; box-shadow: 0 22px 50px color-mix(in srgb, var(--ink) 30%, transparent); }
+.phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: 30px; background: var(--paper); }
+svg.drip { position: absolute; left: 0; width: 100%; display: block; }
+
+/* ---------- движение ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes drop { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes draw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+.slide.on .a { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 110ms + 120ms); }
+.slide.on .p { animation: pop .5s cubic-bezier(.2,.7,.2,1.2) both; animation-delay: calc(var(--d, 0) * 110ms + 120ms); }
+.slide.on .dr { animation: drop .7s cubic-bezier(.3,.8,.2,1) both; }
+.slide.on .logo-check { stroke-dasharray: 60; animation: draw .7s .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .slide.on .a, .slide.on .p, .slide.on .dr, .slide.on .logo-check { animation: none; } }
+
+/* ---------- печать ---------- */
+@media print {
+  html, body { height: auto; overflow: visible; background: var(--paper); }
+  .slide { display: block !important; position: relative; left: 0; top: 0; margin: 0; transform: none; page-break-after: always; break-after: page; }
+  .slide * { animation: none !important; }
+}
+
+/* ---------- 1. обложка ---------- */
+#s1 .top { position: absolute; left: 0; top: 0; width: 100%; height: 500px; }
+#s1 .top .fill { position: absolute; inset: 0 0 100px 0; background: var(--ink); }
+#s1 .top svg.drip { top: 399px; height: 120px; }
+#s1 .mark { position: absolute; left: 72px; top: 64px; width: 100px; height: 100px; }
+#s1 h1 { position: absolute; left: 72px; top: 186px; margin: 0; color: var(--paper); font-size: 112px; font-weight: 800; letter-spacing: -4px; line-height: 1; }
+#s1 .promise { position: absolute; left: 72px; top: 312px; width: 780px; color: var(--paper); font-size: 29px; line-height: 1.25; font-weight: 600; }
+#s1 .promise span { color: var(--peach); }
+#s1 .team { position: absolute; left: 72px; bottom: 44px; font-size: 21px; line-height: 1.45; }
+#s1 .phone { right: 80px; top: 56px; width: 280px; height: 590px; transform: rotate(4deg); }
+
+/* ---------- 2. проблема ---------- */
+#s2 .chat { position: absolute; left: 72px; top: 250px; width: 540px; }
+#s2 .chat .lbl { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink-3); margin-bottom: 18px; }
+#s2 .bub { border: var(--stroke) solid var(--line); border-radius: 26px 26px 26px 6px; padding: 14px 22px; font-size: 24px; font-weight: 600; margin-bottom: 16px; width: fit-content; max-width: 520px; background: var(--paper); }
+#s2 .bub.b2 { margin-left: 40px; background: var(--peach-soft); }
+#s2 .bub.b3 { background: var(--ink); color: var(--paper); border-radius: 26px 26px 6px 26px; margin-left: 150px; }
+#s2 .rules { position: absolute; left: 660px; top: 236px; width: 548px; display: grid; gap: 14px; }
+#s2 .rule { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; padding: 18px 22px; }
+#s2 .rule .ic { width: 52px; height: 52px; border-radius: 50%; background: var(--peach); border: var(--stroke) solid var(--line); display: grid; place-items: center; font-size: 26px; }
+#s2 .rule b { display: block; font-size: 22px; }
+
+/* ---------- 3. для кого ---------- */
+#s3 .who { position: absolute; left: 72px; top: 248px; width: 330px; height: 400px; padding: 30px 28px; }
+#s3 .who .big { font-size: 30px; font-weight: 800; line-height: 1.15; margin: 14px 0 16px; }
+#s3 .who .cap { color: var(--st-todo); }
+#s3 .who svg.i { font-size: 44px; color: var(--peach); }
+#s3 table { position: absolute; left: 440px; top: 248px; width: 768px; border-collapse: separate; border-spacing: 0; font-size: 20px; }
+#s3 th { font-size: 20px; font-weight: 800; text-align: center; padding: 0 6px 14px; }
+#s3 th.us span { background: var(--peach); border: var(--stroke) solid var(--line); border-radius: var(--radius-pill); padding: 6px 16px; }
+#s3 td { padding: 14px 8px; border-top: var(--stroke) solid var(--line); text-align: center; vertical-align: middle; font-weight: 600; color: var(--ink-3); line-height: 1.2; }
+#s3 td:first-child { text-align: left; font-weight: 700; color: var(--ink); width: 250px; }
+#s3 td.us { background: var(--cream); }
+#s3 tr:last-child td { border-bottom: var(--stroke) solid var(--line); }
+#s3 td svg.i { font-size: 28px; vertical-align: middle; stroke-width: 2.5; }
+#s3 .yes { color: var(--ok); } #s3 .no { color: var(--danger); }
+
+/* ---------- 4. решение ---------- */
+#s4 .sts { position: absolute; left: 72px; top: 250px; width: 540px; display: grid; gap: 14px; }
+#s4 .st { display: flex; align-items: center; gap: 18px; }
+#s4 .st .pill { width: 200px; justify-content: center; }
+#s4 .rule { position: absolute; left: 72px; top: 560px; width: 520px; }
+#s4 .hotwrap { position: absolute; left: 650px; top: 236px; width: 560px; }
+#s4 .hotwrap .note { margin-top: 2px; text-align: center; }
+
+/* ---------- 5. личный кабинет ---------- */
+#s5 .login { position: absolute; left: 72px; top: 214px; display: flex; gap: 16px; align-items: center; }
+#s5 .shots { position: absolute; left: 72px; right: 72px; top: 296px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+#s5 .frame { height: 290px; }
+#s5 .fc { margin-top: 14px; display: flex; gap: 12px; align-items: flex-start; }
+#s5 .fc svg.i { font-size: 28px; margin-top: 2px; }
+#s5 .fc b { display: block; font-size: 22px; }
+
+/* ---------- 6. как работает ---------- */
+#s6 .steps { position: absolute; left: 72px; top: 250px; width: 480px; display: grid; gap: 18px; }
+#s6 .step { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: center; }
+#s6 .step .n { width: 56px; height: 56px; border-radius: 50%; border: var(--stroke) solid var(--line); display: grid; place-items: center; font-weight: 800; font-size: 24px; background: var(--paper); }
+#s6 .step:nth-child(3) .n { background: var(--peach); }
+#s6 .step:nth-child(4) .n { background: var(--ink); color: var(--paper); }
+#s6 .step b { display: block; font-size: 22px; }
+#s6 .frame { position: absolute; left: 590px; top: 232px; width: 540px; height: 380px; }
+#s6 .phone { left: 1010px; top: 300px; width: 200px; height: 390px; border-radius: 32px; padding: 9px; }
+#s6 .phone img { border-radius: 24px; }
+
+/* ---------- 7. проверка ---------- */
+#s7 .nums { position: absolute; left: 72px; right: 72px; top: 250px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+#s7 .num { height: 214px; display: flex; flex-direction: column; justify-content: space-between; }
+#s7 .num .v { font-size: 88px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
+#s7 .num .v small { font-size: 40px; letter-spacing: -1px; }
+#s7 .num.dark .cap { color: var(--st-todo); }
+#s7 .num.dark .v { color: var(--peach); }
+#s7 .people { position: absolute; left: 72px; right: 72px; top: 490px; display: flex; gap: 20px; align-items: center; padding: 18px 26px; background: var(--peach-soft); }
+#s7 .people svg.i { font-size: 40px; }
+#s7 .people b { font-size: 24px; }
+#s7 .limit { position: absolute; left: 72px; right: 140px; top: 620px; }
+
+/* ---------- 8. как делали ---------- */
+#s8 .flow { position: absolute; left: 72px; right: 72px; top: 254px; height: 250px; }
+#s8 .node { position: absolute; top: 0; width: 330px; height: 240px; }
+#s8 .node .h { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 22px; margin-bottom: 10px; }
+#s8 .node .h svg.i { font-size: 30px; }
+#s8 .n1 { left: 0; } #s8 .n2 { left: 403px; } #s8 .n3 { left: 806px; }
+#s8 .link { position: absolute; top: 102px; width: 73px; height: 36px; }
+#s8 .link path { stroke: var(--ink); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#s8 .l1 { left: 330px; } #s8 .l2 { left: 733px; }
+#s8 .bug { position: absolute; left: 72px; right: 72px; top: 528px; display: flex; gap: 18px; align-items: center; padding: 18px 26px; }
+#s8 .bug svg.i { font-size: 36px; color: var(--peach); }
+#s8 .bug .cap { color: var(--st-todo); }
+
+/* ---------- 9. дальше ---------- */
+#s9 .now { position: absolute; left: 72px; top: 250px; width: 300px; height: 360px; background: var(--paper); }
+#s9 .now .h { font-weight: 800; font-size: 22px; display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+#s9 .next { position: absolute; left: 404px; right: 72px; top: 250px; display: grid; gap: 16px; }
+#s9 .nx { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: center; padding: 18px 24px; }
+#s9 .nx .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--peach); border: var(--stroke) solid var(--line); display: grid; place-items: center; font-size: 30px; }
+#s9 .nx:first-child .ic { background: var(--ink); color: var(--peach); }
+#s9 .nx b { font-size: 24px; display: block; }
+
+/* ---------- 10. финал ---------- */
+#s10 .top { position: absolute; left: 0; top: 0; width: 100%; height: 360px; }
+#s10 .top .fill { position: absolute; inset: 0 0 70px 0; background: var(--ink); }
+#s10 .top svg.drip { top: 289px; height: 110px; }
+#s10 .mark { position: absolute; left: 72px; top: 64px; width: 88px; height: 88px; }
+#s10 .name { position: absolute; left: 182px; top: 64px; color: var(--paper); font-size: 76px; font-weight: 800; letter-spacing: -3px; line-height: 88px; }
+#s10 h2 { position: absolute; left: 72px; top: 180px; margin: 0; color: var(--peach); font-size: 60px; font-weight: 800; letter-spacing: -1.5px; }
+#s10 .qrs { position: absolute; right: 72px; top: 300px; display: flex; gap: 28px; }
+#s10 .qr { width: 230px; text-align: center; }
+#s10 .qr .box { background: var(--paper); border: var(--stroke) solid var(--line); border-radius: var(--radius-card); padding: 12px; }
+#s10 .qr img { display: block; width: 100%; image-rendering: pixelated; }
+#s10 .qr .pill { margin-top: 12px; height: 42px; font-size: 18px; padding: 0 16px; }
+#s10 .links { position: absolute; left: 72px; top: 420px; font-size: 22px; line-height: 1.5; }
+#s10 .links .u { font-weight: 800; font-size: 26px; }
+#s10 .team { position: absolute; left: 72px; bottom: 44px; font-size: 20px; line-height: 1.45; color: var(--ink-3); }
 </style>
 </head>
 <body>
-<div class="hint">Листать — колёсиком; для показа на весь экран нажмите F11</div>
 
-<section class="slide title">
-  <div class="logo">✓</div>
-  <h1>ЛабТрек</h1>
-  <p style="font-size:32px;max-width:900px">Все лабораторные по всем предметам на одном экране — и сразу видно, что горит на этой неделе</p>
-  <p class="muted" style="position:absolute;bottom:64px">Команда «ЛабТрек»: Головченко А. П., Бушмелев Н. И.<br>Курсовая работа по фундаментальной информатике · МАИ, Институт № 8 · 2026</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><rect width="8" height="14" x="8" y="6" rx="4"/><path d="m19 7-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4M10 4l1 2M14 4l-1 2"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="mark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="18" fill="var(--ink)"/><path d="M18 33l9 9 19-21" stroke="var(--peach)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="50" r="4" fill="var(--peach)"/></symbol>
+</svg>
+
+<!-- 1. Обложка -->
+<section class="slide" id="s1" data-bare>
+  <div class="top dr"><div class="fill"></div><svg class="drip" viewBox="0 0 1280 120" preserveAspectRatio="none" data-b="2" data-drops="1060,90,96;870,50,44;600,120,74;360,60,100;120,80,52" data-blobs="390,114,6;660,112,5"></svg></div>
+  <svg class="mark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="18" fill="var(--peach)"/><path class="logo-check" d="M18 33l9 9 19-21" stroke="var(--ink)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle class="p" style="--d:6" cx="48" cy="50" r="4" fill="var(--ink)"/></svg>
+  <h1 class="a" style="--d:1">ЛабТрек</h1>
+  <div class="promise a" style="--d:3">Все лабы по всем предметам на одном экране, <span>и сразу видно, что горит на этой неделе</span></div>
+  <div class="phone a" style="--d:4"><img src="img/site-mobile.png" onerror="this.onerror=null;this.src='img/2-mobile.png'" alt="ЛабТрек на телефоне"></div>
+  <div class="team a" style="--d:5"><b>Команда «ЛабТрек»:</b> Головченко Александр, Бушмелев Никита<br><span class="muted">М8О-105БВ-26, курсовая по фундаментальной информатике, МАИ, 2026<br>Руководитель Сысоев М. А.</span></div>
 </section>
 
-<section class="slide">
-  <div class="kicker">Проблема</div>
-  <h2>Среда, вечер. Что мне сдать до воскресенья?</h2>
-  <div class="cols">
-    <div>
-      <p>У первокурсника 3–5 предметов с лабами, и у каждого свои правила:</p>
-      <ul>
-        <li>по дискретке все работы до консультации, но засчитывают только после собеседования;</li>
-        <li>по ФИ вариант считается по формуле, задания лежат в разных местах;</li>
-        <li>результаты сдач — в таблицах у преподавателей.</li>
-      </ul>
+<!-- 2. Проблема -->
+<section class="slide" id="s2">
+  <div class="brand"><svg><use href="#mark"/></svg>ЛабТрек</div>
+  <h2 class="title a">Что сдать до воскресенья, неясно: <em>у каждого предмета свои правила</em></h2>
+  <div class="chat">
+    <div class="lbl a" style="--d:1"><svg class="i"><use href="#i-msg"/></svg>Чат потока, сентябрь–декабрь</div>
+    <div class="bub a" style="--d:2">«А дедлайн конкретно этого задания какой?»</div>
+    <div class="bub b2 a" style="--d:3">«И сколько заданий надо сделать из каждой лабы?»</div>
+    <div class="bub b3 a" style="--d:4">«Я даже первую не закончил»</div>
+  </div>
+  <div class="rules">
+    <div class="rule card a" style="--d:5"><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span><div><b>Дискретная математика</b><div class="cap">Все работы сдать до консультации, но засчитают только после собеседования</div></div></div>
+    <div class="rule card a" style="--d:6"><span class="ic"><svg class="i"><use href="#i-hash"/></svg></span><div><b>Фундаментальная информатика</b><div class="cap">Вариант считается по формуле от номера группы и номера в списке</div></div></div>
+    <div class="rule card a" style="--d:7"><span class="ic"><svg class="i"><use href="#i-table"/></svg></span><div><b>Результаты сдач</b><div class="cap">У каждого преподавателя в своей таблице</div></div></div>
+  </div>
+  <div class="pg">2</div>
+</section>
+
+<!-- 3. Для кого и альтернативы -->
+<section class="slide" id="s3">
+  <div class="brand"><svg><use href="#mark"/></svg>ЛабТрек</div>
+  <h2 class="title a">Нужен первокурснику с лабами по нескольким предметам, <em>и таблица его не выручает</em></h2>
+  <div class="who card dark a" style="--d:1">
+    <svg class="i"><use href="#i-cap"/></svg>
+    <div class="big">Студент первого курса, 3–5 предметов с лабами</div>
+    <div class="cap">Сроки узнаёт из чатов, что сдано, помнит сам. «Сдана» и «защищена» для него разные вещи.</div>
+  </div>
+  <table class="a" style="--d:2">
+    <tr><th></th><th>Google Таблица</th><th>Заметки</th><th>Календарь</th><th class="us"><span>ЛабТрек</span></th></tr>
+    <tr><td>«Сдана» и «защищена» отдельно</td><td>собрать самому</td><td>вручную</td><td><svg class="i no"><use href="#i-x"/></svg></td><td class="us"><svg class="i yes"><use href="#i-check"/></svg></td></tr>
+    <tr><td>Сам показывает, что горит на неделе</td><td>нужны формулы</td><td><svg class="i no"><use href="#i-x"/></svg></td><td>только даты</td><td class="us"><svg class="i yes"><use href="#i-check"/></svg></td></tr>
+    <tr><td>Задания, вариант и преподаватель в лабе</td><td>собрать самому</td><td>вручную</td><td><svg class="i no"><use href="#i-x"/></svg></td><td class="us"><svg class="i yes"><use href="#i-check"/></svg></td></tr>
+    <tr><td>Готово с первого открытия</td><td><svg class="i no"><use href="#i-x"/></svg></td><td><svg class="i yes"><use href="#i-check"/></svg></td><td><svg class="i yes"><use href="#i-check"/></svg></td><td class="us"><svg class="i yes"><use href="#i-check"/></svg></td></tr>
+  </table>
+  <div class="pg">3</div>
+</section>
+
+<!-- 4. Решение -->
+<section class="slide" id="s4">
+  <div class="brand"><svg><use href="#mark"/></svg>ЛабТрек</div>
+  <h2 class="title a">Четыре статуса на каждую лабу, <em>а горящие собраны в один блок</em></h2>
+  <div class="sts">
+    <div class="st a" style="--d:1"><span class="pill st-todo">Не начата</span><span class="cap">ещё не брался</span></div>
+    <div class="st a" style="--d:2"><span class="pill st-done">Сделана</span><span class="cap">готова, но не сдана</span></div>
+    <div class="st a" style="--d:3"><span class="pill st-submitted">Сдана</span><span class="cap">отправил преподавателю</span></div>
+    <div class="st a" style="--d:4"><span class="pill st-defended">Защищена</span><span class="cap">засчитали после собеседования</span></div>
+  </div>
+  <div class="rule cap a" style="--d:5"><b>Горит</b> значит: лаба не сдана, а срок до воскресенья. Просроченные тоже горят.</div>
+  <div class="hotwrap a" style="--d:6">
+    <div class="hot">
+      <h4><svg class="i"><use href="#i-flame"/></svg>Горит на этой неделе<span class="count">3</span></h4>
+      <div class="row"><div><div class="t">ЛР 2. Диаграммы Тьюринга</div><div class="s">Фундаментальная информатика</div></div><span class="when late">просрочена на 2 дн.</span></div>
+      <div class="row"><div><div class="t">Работа 2. Группы и кольца</div><div class="s">Дискретная математика</div></div><span class="when">завтра</span></div>
+      <div class="row"><div><div class="t">ЛР 3. Программа на C</div><div class="s">Фундаментальная информатика</div></div><span class="when">через 4 дн.</span></div>
     </div>
-    <div>
-      <p class="muted">Вопросы из чата потока за семестр:</p>
-      <div class="quote">«А дедлайн конкретно этого задания какой?»</div>
-      <div class="quote">«И сколько заданий надо сделать из каждой лабы?»</div>
-      <div class="quote">«Я даже первую не закончил»</div>
-    </div>
+    <svg class="hot-drip" viewBox="0 0 560 56" preserveAspectRatio="none" data-b="1" data-drops="440,46,40;250,60,50;70,36,28"></svg>
+    <div class="note cap">Учебный набор, среда 2 декабря</div>
   </div>
-  <div class="num">2</div>
+  <div class="pg">4</div>
 </section>
 
-<section class="slide">
-  <div class="kicker">Для кого</div>
-  <h2>Студент, у которого лабы по нескольким предметам сразу</h2>
-  <div class="row3">
-    <div class="card"><b>Сейчас</b>Сроки — в чатах, статусы — в голове и в чужих таблицах. Общего списка нет.</div>
-    <div class="card"><b>Боль</b>Легко забыть лабу или перепутать «сдал» и «защитил». Узнаёшь, когда уже поздно.</div>
-    <div class="card"><b>Нужно</b>За 10 секунд увидеть, что горит на этой неделе, и отметить сдачу одним нажатием.</div>
+<!-- 5. Личный кабинет -->
+<section class="slide cream" id="s5">
+  <div class="brand"><svg><use href="#mark"/></svg>ЛабТрек</div>
+  <h2 class="title a">В личном кабинете всё о каждой лабе, <em>от сроков до варианта</em></h2>
+  <div class="login a" style="--d:1"><span class="pill dark"><svg class="i"><use href="#i-lock"/></svg>Вход и регистрация</span><span class="cap">профиль заводится на твоём устройстве, без сервера</span></div>
+  <div class="shots">
+    <div class="a" style="--d:2"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/site-profile.png" onerror="this.onerror=null;this.src='img/1-top.png'" alt="Профиль"></div>
+      <div class="fc"><svg class="i"><use href="#i-chart"/></svg><div><b>Профиль</b><span class="cap">сколько сдано и защищено</span></div></div></div>
+    <div class="a" style="--d:3"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/site-calendar.png" onerror="this.onerror=null;this.src='img/1-top.png'" alt="Календарь дедлайнов"></div>
+      <div class="fc"><svg class="i"><use href="#i-cal"/></svg><div><b>Календарь</b><span class="cap">все дедлайны по дням</span></div></div></div>
+    <div class="a" style="--d:4"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/site-lab.png" onerror="this.onerror=null;this.src='img/1-top.png'" alt="Карточка лабы"></div>
+      <div class="fc"><svg class="i"><use href="#i-list"/></svg><div><b>Лаба</b><span class="cap">чек-лист заданий, вариант, преподаватель</span></div></div></div>
   </div>
-  <p class="muted" style="margin-top:36px">Почему не Google Таблица: её нужно собрать самому, она не считает неделю и не подсвечивает просрочки; на телефоне неудобна.</p>
-  <div class="num">3</div>
+  <div class="pg">5</div>
 </section>
 
-<section class="slide">
-  <div class="kicker">Решение</div>
-  <h2>Четыре статуса и блок «Горит»</h2>
-  <div style="width:520px">
-    <p><span class="status" style="background:#94a3b8">Не начата</span></p>
-    <p><span class="status" style="background:var(--accent)">Сделана</span></p>
-    <p><span class="status" style="background:var(--warn)">Сдана</span></p>
-    <p><span class="status" style="background:var(--ok)">Защищена</span></p>
-    <p style="margin-top:28px"><b class="hot">Горит</b> = ещё не сдана и срок до воскресенья, включая просроченные. Подписи: «завтра», «через 4 дн.», «просрочена на 2 дн.».</p>
+<!-- 6. Как работает -->
+<section class="slide" id="s6">
+  <div class="brand"><svg><use href="#mark"/></svg>ЛабТрек</div>
+  <h2 class="title a">Лабы вносишь один раз, <em>дальше одно нажатие после каждой сдачи</em></h2>
+  <div class="steps">
+    <div class="step a" style="--d:1"><span class="n">1</span><div><b>Открыл ссылку</b><span class="cap">на телефоне или ноутбуке, ставить ничего не надо</span></div></div>
+    <div class="step a" style="--d:2"><span class="n">2</span><div><b>Внёс предметы и лабы</b><span class="cap">со сроками, это делается один раз</span></div></div>
+    <div class="step a" style="--d:3"><span class="n">3</span><div><b>Отмечаешь статус</b><span class="cap">«Сдана», потом «Защищена»</span></div></div>
+    <div class="step a" style="--d:4"><span class="n">4</span><div><b>Смотришь блок «Горит»</b><span class="cap">если он пуст, на неделе сдавать нечего</span></div></div>
   </div>
-  <img class="shot" src="img/1-top.png" alt="Главный экран ЛабТрека">
-  <div class="num">4</div>
+  <div class="frame a" style="--d:3"><div class="bar"><i></i><i></i><i></i></div><img src="img/site-home.png" onerror="this.onerror=null;this.src='img/1-top.png'" alt="Главный экран"></div>
+  <div class="phone p" style="--d:5"><img src="img/site-labs.png" onerror="this.onerror=null;this.src='img/2-mobile.png'" alt="Список лаб"></div>
+  <div class="pg">6</div>
 </section>
 
-<section class="slide">
-  <div class="kicker">Как это работает</div>
-  <h2>Открыл — внёс — отмечаешь</h2>
-  <div class="cols">
-    <ol style="padding-left:30px">
-      <li>Открыть ссылку — без установки и регистрации, работает на телефоне.</li>
-      <li>Один раз внести предметы и лабы со сроками.</li>
-      <li>После сдачи — одно нажатие на новый статус.</li>
-      <li>Каждый день смотреть на блок «Горит».</li>
-    </ol>
-    <div class="card">
-      <b>MVP без сервера</b>
-      Одна HTML-страница, данные в браузере (localStorage). Резервная копия и перенос — файлом JSON.
-      <p class="muted" style="margin:14px 0 0">aleksandr-gol.github.io/labtrack</p>
-    </div>
+<!-- 7. Проверка -->
+<section class="slide" id="s7">
+  <div class="brand"><svg><use href="#mark"/></svg>ЛабТрек</div>
+  <h2 class="title a">На учебном наборе сервис ответил на вопрос среды, <em>а одногруппникам он понравился</em></h2>
+  <div class="nums">
+    <div class="num card dark a" style="--d:1"><div class="v">3</div><div class="cap">лабы горят в среду 2 декабря, одна просрочена на 2 дня</div></div>
+    <div class="num card a" style="--d:2"><div class="v">2</div><div class="cap">осталось, когда просроченную отметили сданной</div></div>
+    <div class="num card a" style="--d:3"><div class="v">8 <small>из 8</small></div><div class="cap">автотестов в трёх часовых поясах: Москва, UTC, Лос-Анджелес</div></div>
   </div>
-  <div class="num">5</div>
+  <div class="people card a" style="--d:4"><svg class="i"><use href="#i-users"/></svg><div><b>Проверили на одногруппниках из М8О-105БВ-26</b><div class="cap">Участникам сервис понравился. Это отзывы, а не замер, поэтому чисел не приводим.</div></div></div>
+  <div class="limit cap a" style="--d:5">Учебный набор: 3 предмета и 8 лаб, дата в браузере зафиксирована. Данные пережили перезагрузку страницы.</div>
+  <div class="pg">7</div>
 </section>
 
-<section class="slide">
-  <div class="kicker">Проверка</div>
-  <h2>На учебном наборе: 3 предмета, 8 лаб</h2>
-  <div class="row3">
-    <div class="card"><div class="big hot">3</div>лабы горят в среду, 2 декабря: одна просрочена, одна завтра, одна в воскресенье</div>
-    <div class="card"><div class="big">2</div>осталось после отметки просроченной лабы как сданной</div>
-    <div class="card"><div class="big" style="color:var(--ok)">8/8</div>автотестов проходят в трёх часовых поясах</div>
+<!-- 8. Как делали -->
+<section class="slide cream" id="s8">
+  <div class="brand"><svg><use href="#mark"/></svg>ЛабТрек</div>
+  <h2 class="title a">Код писал ИИ-агент по нашим правилам, <em>а агент-тестировщик поймал ошибку</em></h2>
+  <div class="flow">
+    <div class="node n1 card a" style="--d:1"><div class="h"><svg class="i"><use href="#i-bot"/></svg>ИИ-агент</div><div class="cap">Claude Opus 5.5 в Claude Code. Роли разработчика и тестировщика по очереди, решения принимали мы</div></div>
+    <svg class="link l1 a" style="--d:2" viewBox="0 0 73 36"><path d="M6 18h58M54 8l10 10-10 10"/></svg>
+    <div class="node n2 card a" style="--d:3"><div class="h"><svg class="i"><use href="#i-file"/></svg>Скилл labtrack-dev</div><div class="cap">Наши 7 правил: даты только местные, неделя с понедельника, проверка перед коммитом</div></div>
+    <svg class="link l2 a" style="--d:4" viewBox="0 0 73 36"><path d="M6 18h58M54 8l10 10-10 10"/></svg>
+    <div class="node n3 card a" style="--d:5"><div class="h"><svg class="i"><use href="#i-book"/></svg>MCP Context7</div><div class="cap">Достали документацию MDN о хранилище браузера и добавили обработку его запрета</div></div>
   </div>
-  <ul style="margin-top:32px">
-    <li>Данные переживают перезагрузку; пустой ввод не сохраняется.</li>
-    <li>Переполненное или запрещённое хранилище не теряет введённый текст — проверено по документации MDN через MCP Context7.</li>
-  </ul>
-  <div class="num">6</div>
+  <div class="bug card dark a" style="--d:6"><svg class="i"><use href="#i-bug"/></svg><div><b>Тестировщик нашёл: у защищённой лабы стояло «просрочена на 10 дн.»</b><div class="cap">Подпись срока оставили только у несданных лаб и перепроверили</div></div></div>
+  <div class="pg">8</div>
 </section>
 
-<section class="slide">
-  <div class="kicker">Как делали</div>
-  <h2>ИИ-агент, свой скилл и MCP</h2>
-  <div class="row3">
-    <div class="card"><b>Агент</b>Разработчик → тестировщик в одном сеансе. Тестировщик нашёл ошибку: у защищённой лабы стояло «просрочена на 10 дн.». Исправлено и перепроверено.</div>
-    <div class="card"><b>Скилл</b>labtrack-dev: правила работы с датами и хранилищем и проверка перед коммитом.</div>
-    <div class="card"><b>MCP</b>Context7 → документация MDN: квота около 5 МиБ, QuotaExceededError и SecurityError. Добавили обработку.</div>
+<!-- 9. Дальше -->
+<section class="slide" id="s9">
+  <div class="brand"><svg><use href="#mark"/></svg>ЛабТрек</div>
+  <h2 class="title a">Пока данные живут в одном браузере, <em>следующий шаг: синхронизация через сервер</em></h2>
+  <div class="now card a" style="--d:1"><div class="h"><svg class="i"><use href="#i-save"/></svg>Сейчас</div><div class="cap">Данные хранятся в этом браузере на этом устройстве. Перенос на другое устройство через файл.</div><div class="cap" style="margin-top:14px">Очистка данных сайта их удаляет, поэтому есть резервная копия в файл.</div></div>
+  <div class="next">
+    <div class="nx card a" style="--d:2"><span class="ic"><svg class="i"><use href="#i-sync"/></svg></span><div><b>Синхронизация через сервер</b><span class="cap">телефон и ноутбук показывают одни и те же лабы</span></div></div>
+    <div class="nx card a" style="--d:3"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span><div><b>Напоминания о сроках</b><span class="cap">за день до дедлайна</span></div></div>
+    <div class="nx card a" style="--d:4"><span class="ic"><svg class="i"><use href="#i-users"/></svg></span><div><b>Общий список лаб от старосты</b><span class="cap">староста вносит лабы группы, каждый отмечает свои статусы</span></div></div>
   </div>
-  <div class="num">7</div>
+  <div class="pg">9</div>
 </section>
 
-<section class="slide">
-  <div class="kicker">Дальше</div>
-  <h2>Что честно не сделано и что следующее</h2>
-  <div class="cols">
-    <div>
-      <p><b>Пока нет</b></p>
-      <ul>
-        <li>проверки на реальных студентах — пройдёт 4 декабря в группе М8О-105БВ-26;</li>
-        <li>синхронизации телефон ↔ ноутбук;</li>
-        <li>напоминаний о сроках.</li>
-      </ul>
-    </div>
-    <div>
-      <p><b>План</b></p>
-      <ul>
-        <li>10–15 одногруппников без подсказок называют горящие лабы (цель — не менее 80 %);</li>
-        <li>напоминание за день до срока;</li>
-        <li>общий список лаб для группы от старосты.</li>
-      </ul>
-    </div>
+<!-- 10. Финал -->
+<section class="slide cream" id="s10" data-bare>
+  <div class="top dr"><div class="fill"></div><svg class="drip" viewBox="0 0 1280 110" preserveAspectRatio="none" data-b="2" data-drops="1150,70,60;980,46,40;520,110,80;300,54,52;90,70,36" data-blobs="327,102,6;575,104,6"></svg></div>
+  <svg class="mark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="18" fill="var(--peach)"/><path class="logo-check" d="M18 33l9 9 19-21" stroke="var(--ink)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="50" r="4" fill="var(--ink)"/></svg>
+  <div class="name a" style="--d:1">ЛабТрек</div>
+  <h2 class="a" style="--d:2">Готовы к вашим вопросам</h2>
+  <div class="links a" style="--d:3">
+    <div><span class="muted">Сайт</span><br><span class="u">aleksandr-gol.github.io/labtrack</span></div>
+    <div style="margin-top:14px"><span class="muted">Код, отчёт, скилл</span><br><span class="u">github.com/aleksandr-gol/labtrack</span></div>
   </div>
-  <p class="muted" style="position:absolute;bottom:64px">github.com/aleksandr-gol/labtrack</p>
-  <div class="num">8</div>
+  <div class="qrs">
+    <div class="qr p" style="--d:4"><div class="box"><img src="img/qr-site.png" alt="QR-код сайта"></div><span class="pill primary"><svg class="i"><use href="#i-globe"/></svg>Открыть сайт</span></div>
+    <div class="qr p" style="--d:5"><div class="box"><img src="img/qr-repo.png" alt="QR-код репозитория"></div><span class="pill"><svg class="i"><use href="#i-code"/></svg>Код на GitHub</span></div>
+  </div>
+  <div class="team">Головченко Александр, Бушмелев Никита, М8О-105БВ-26. Руководитель Сысоев М. А.</div>
 </section>
+
+<script>
+(function () {
+  function drip(W, b, drops) {
+    var d = 'M0 0H' + W + 'V' + b, cur = W;
+    drops.sort(function (p, q) { return q[0] - p[0]; }).forEach(function (o) {
+      var x = o[0], w = o[1], h = o[2], r = x + w;
+      d += ' Q' + (cur + r) / 2 + ' ' + (b + 8) + ' ' + r + ' ' + b;
+      d += ' C' + (x + w * .62) + ' ' + b + ' ' + (x + w * .92) + ' ' + (b + h) + ' ' + (x + w / 2) + ' ' + (b + h);
+      d += ' C' + (x + w * .08) + ' ' + (b + h) + ' ' + (x + w * .38) + ' ' + b + ' ' + x + ' ' + b;
+      cur = x;
+    });
+    return d + ' Q' + cur / 2 + ' ' + (b + 8) + ' 0 ' + b + 'Z';
+  }
+  document.querySelectorAll('svg[data-drops]').forEach(function (s) {
+    var vb = s.viewBox.baseVal, ns = 'http://www.w3.org/2000/svg';
+    var drops = s.dataset.drops.split(';').map(function (t) { return t.split(',').map(Number); });
+    var p = document.createElementNS(ns, 'path'); p.setAttribute('d', drip(vb.width, +s.dataset.b, drops)); s.appendChild(p);
+    (s.dataset.blobs || '').split(';').filter(Boolean).forEach(function (t) {
+      var c = t.split(',').map(Number), e = document.createElementNS(ns, 'circle');
+      e.setAttribute('cx', c[0]); e.setAttribute('cy', c[1]); e.setAttribute('r', c[2]); s.appendChild(e);
+    });
+  });
+
+  var slides = [].slice.call(document.querySelectorAll('.slide')), i = 0;
+  function fit() { var k = Math.min(innerWidth / 1280, innerHeight / 720); document.documentElement.style.setProperty('--k', k); }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, j) { s.classList.toggle('on', j === i); });
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  addEventListener('resize', fit);
+  addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F' || k === 'а' || k === 'А') {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+    }
+  });
+  addEventListener('click', function (e) { show(i + (e.clientX < innerWidth / 3 ? -1 : 1)); });
+  fit(); show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
 </body>
 </html>
