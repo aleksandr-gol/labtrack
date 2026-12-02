@@ -9,6 +9,13 @@
 Курсовая работа по дисциплине «Фундаментальная информатика», МАИ, Институт № 8, 2026.
 Команда «ЛабТрек»: Голвченко А. П., Бушмелев Н. И.
 
+## Материалы курсовой
+
+- Отчёт: [docs/Отчёт_ЛабТрек.pdf](docs/Отчёт_ЛабТрек.pdf) ([docx](docs/Отчёт_ЛабТрек.docx))
+- Презентация: [docs/presentation.pdf](docs/presentation.pdf), HTML-версия — [docs/presentation.html](docs/presentation.html)
+- Проектный скилл: [.claude/skills/labtrack-dev/SKILL.md](.claude/skills/labtrack-dev/SKILL.md)
+- Вызов MCP (Context7 → MDN): [docs/mcp/context7-call.md](docs/mcp/context7-call.md)
+
 ## Возможности
 
 - предметы с цветом и прогрессом «защищено N из M»;

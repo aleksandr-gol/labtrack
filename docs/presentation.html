@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ЛабТрек — питч</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --accent:#2563eb; --hot:#dc2626; --text:#172033; --muted:#5b6782; --bg:#f4f6fa; --ok:#16a34a; --warn:#d97706; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #1e2433; font: 24px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); }
+  .slide { width: 1280px; height: 720px; margin: 24px auto; background: #fff; padding: 64px 80px; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+  @media print { html, body { background: #fff; } .slide { margin: 0; } .hint { display: none; } }
+  h1 { font-size: 64px; margin: 0 0 12px; letter-spacing: -1px; }
+  h2 { font-size: 44px; margin: 0 0 32px; letter-spacing: -.5px; }
+  p { margin: 0 0 18px; }
+  .muted { color: var(--muted); }
+  .num { position: absolute; right: 40px; bottom: 28px; color: var(--muted); font-size: 18px; }
+  .kicker { color: var(--accent); font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; }
+  .title { background: linear-gradient(135deg, #eef3ff, #fff 60%); }
+  .logo { display: inline-grid; place-items: center; width: 84px; height: 84px; border-radius: 22px; background: var(--accent); color: #fff; font-size: 48px; margin-bottom: 28px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .card { background: var(--bg); border-radius: 18px; padding: 24px 28px; }
+  .card b { display: block; font-size: 26px; margin-bottom: 6px; }
+  ul { margin: 0; padding-left: 28px; } li { margin-bottom: 12px; }
+  .quote { border-left: 6px solid var(--accent); padding: 6px 0 6px 22px; margin-bottom: 18px; font-style: italic; }
+  .status { display: inline-block; padding: 6px 16px; border-radius: 10px; color: #fff; font-weight: 600; margin-right: 8px; }
+  .shot { position: absolute; right: 60px; top: 190px; width: 600px; border-radius: 14px; box-shadow: 0 12px 40px rgba(15,23,42,.18); }
+  .big { font-size: 96px; font-weight: 800; line-height: 1; }
+  .hot { color: var(--hot); }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .hint { text-align: center; color: #9aa3b5; font-size: 16px; margin: 8px 0 24px; }
+</style>
+</head>
+<body>
+<div class="hint">Листать — колёсиком; для показа на весь экран нажмите F11</div>
+
+<section class="slide title">
+  <div class="logo">✓</div>
+  <h1>ЛабТрек</h1>
+  <p style="font-size:32px;max-width:900px">Все лабораторные по всем предметам на одном экране — и сразу видно, что горит на этой неделе</p>
+  <p class="muted" style="position:absolute;bottom:64px">Команда «ЛабТрек»: Голвченко А. П., Бушмелев Н. И.<br>Курсовая работа по фундаментальной информатике · МАИ, Институт № 8 · 2026</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Проблема</div>
+  <h2>Среда, вечер. Что мне сдать до воскресенья?</h2>
+  <div class="cols">
+    <div>
+      <p>У первокурсника 3–5 предметов с лабами, и у каждого свои правила:</p>
+      <ul>
+        <li>по дискретке все работы до консультации, но засчитывают только после собеседования;</li>
+        <li>по ФИ вариант считается по формуле, задания лежат в разных местах;</li>
+        <li>результаты сдач — в таблицах у преподавателей.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="muted">Вопросы из чата потока за семестр:</p>
+      <div class="quote">«А дедлайн конкретно этого задания какой?»</div>
+      <div class="quote">«И сколько заданий надо сделать из каждой лабы?»</div>
+      <div class="quote">«Я даже первую не закончил»</div>
+    </div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Для кого</div>
+  <h2>Студент, у которого лабы по нескольким предметам сразу</h2>
+  <div class="row3">
+    <div class="card"><b>Сейчас</b>Сроки — в чатах, статусы — в голове и в чужих таблицах. Общего списка нет.</div>
+    <div class="card"><b>Боль</b>Легко забыть лабу или перепутать «сдал» и «защитил». Узнаёшь, когда уже поздно.</div>
+    <div class="card"><b>Нужно</b>За 10 секунд увидеть, что горит на этой неделе, и отметить сдачу одним нажатием.</div>
+  </div>
+  <p class="muted" style="margin-top:36px">Почему не Google Таблица: её нужно собрать самому, она не считает неделю и не подсвечивает просрочки; на телефоне неудобна.</p>
+  <div class="num">3</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Решение</div>
+  <h2>Четыре статуса и блок «Горит»</h2>
+  <div style="width:520px">
+    <p><span class="status" style="background:#94a3b8">Не начата</span></p>
+    <p><span class="status" style="background:var(--accent)">Сделана</span></p>
+    <p><span class="status" style="background:var(--warn)">Сдана</span></p>
+    <p><span class="status" style="background:var(--ok)">Защищена</span></p>
+    <p style="margin-top:28px"><b class="hot">Горит</b> = ещё не сдана и срок до воскресенья, включая просроченные. Подписи: «завтра», «через 4 дн.», «просрочена на 2 дн.».</p>
+  </div>
+  <img class="shot" src="img/1-top.png" alt="Главный экран ЛабТрека">
+  <div class="num">4</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Как это работает</div>
+  <h2>Открыл — внёс — отмечаешь</h2>
+  <div class="cols">
+    <ol style="padding-left:30px">
+      <li>Открыть ссылку — без установки и регистрации, работает на телефоне.</li>
+      <li>Один раз внести предметы и лабы со сроками.</li>
+      <li>После сдачи — одно нажатие на новый статус.</li>
+      <li>Каждый день смотреть на блок «Горит».</li>
+    </ol>
+    <div class="card">
+      <b>MVP без сервера</b>
+      Одна HTML-страница, данные в браузере (localStorage). Резервная копия и перенос — файлом JSON.
+      <p class="muted" style="margin:14px 0 0">aleksandr-gol.github.io/labtrack</p>
+    </div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Проверка</div>
+  <h2>На учебном наборе: 3 предмета, 8 лаб</h2>
+  <div class="row3">
+    <div class="card"><div class="big hot">3</div>лабы горят в среду, 2 декабря: одна просрочена, одна завтра, одна в воскресенье</div>
+    <div class="card"><div class="big">2</div>осталось после отметки просроченной лабы как сданной</div>
+    <div class="card"><div class="big" style="color:var(--ok)">8/8</div>автотестов проходят в трёх часовых поясах</div>
+  </div>
+  <ul style="margin-top:32px">
+    <li>Данные переживают перезагрузку; пустой ввод не сохраняется.</li>
+    <li>Переполненное или запрещённое хранилище не теряет введённый текст — проверено по документации MDN через MCP Context7.</li>
+  </ul>
+  <div class="num">6</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Как делали</div>
+  <h2>ИИ-агент, свой скилл и MCP</h2>
+  <div class="row3">
+    <div class="card"><b>Агент</b>Разработчик → тестировщик в одном сеансе. Тестировщик нашёл ошибку: у защищённой лабы стояло «просрочена на 10 дн.». Исправлено и перепроверено.</div>
+    <div class="card"><b>Скилл</b>labtrack-dev: правила работы с датами и хранилищем и проверка перед коммитом.</div>
+    <div class="card"><b>MCP</b>Context7 → документация MDN: квота около 5 МиБ, QuotaExceededError и SecurityError. Добавили обработку.</div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Дальше</div>
+  <h2>Что честно не сделано и что следующее</h2>
+  <div class="cols">
+    <div>
+      <p><b>Пока нет</b></p>
+      <ul>
+        <li>интервью и пилота с реальными студентами;</li>
+        <li>синхронизации телефон ↔ ноутбук;</li>
+        <li>напоминаний о сроках.</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>План</b></p>
+      <ul>
+        <li>неделя пилота с 5 одногруппниками: смогут ли без подсказок назвать горящие лабы (цель — 4 из 5);</li>
+        <li>напоминание за день до срока;</li>
+        <li>общий список лаб для группы от старосты.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="position:absolute;bottom:64px">github.com/aleksandr-gol/labtrack</p>
+  <div class="num">8</div>
+</section>
+</body>
+</html>
