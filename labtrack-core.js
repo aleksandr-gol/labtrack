@@ -26,7 +26,18 @@
   var BURNING_STATUSES = ['todo', 'done'];
 
   function emptyState() {
-    return { version: 2, subjects: [], labs: [] };
+    return { version: 2, subjects: [], labs: [], settings: { sessionDate: '' } };
+  }
+
+  // Настройки профиля: пока только дата начала сессии (для прогноза темпа).
+  function normalizeSettings(raw) {
+    var s = raw && typeof raw === 'object' ? raw : {};
+    return { sessionDate: typeof s.sessionDate === 'string' && parseDate(s.sessionDate) ? s.sessionDate : '' };
+  }
+
+  function setSessionDate(state, dateStr) {
+    if (dateStr && !parseDate(dateStr)) throw new Error('Неверная дата');
+    return Object.assign({}, state, { settings: Object.assign({}, normalizeSettings(state.settings), { sessionDate: dateStr || '' }) });
   }
 
   function uid() {
@@ -84,6 +95,10 @@
     if (input.status && STATUS_IDS.indexOf(input.status) === -1) errors.status = 'Неизвестный статус';
     if ((input.variant || '').trim().length > 20) errors.variant = 'Не длиннее 20 символов';
     if ((input.teacher || '').trim().length > 80) errors.teacher = 'Не длиннее 80 символов';
+    if (Array.isArray(input.links)) {
+      var bad = input.links.filter(function (k) { return k && String(k.url || '').trim() && !safeUrl(k.url); })[0];
+      if (bad) errors.links = 'Ссылка должна начинаться с http:// или https://';
+    }
     return errors;
   }
 
@@ -148,15 +163,24 @@
       variant: (input.variant || '').trim(),
       teacher: (input.teacher || '').trim(),
       checklist: normalizeChecklist(input.checklist),
+      questions: normalizeChecklist(input.questions),
+      links: normalizeLinks(input.links),
+      history: input.history ? normalizeHistory(input.history) : [{ status: input.status || 'todo', date: formatDate(input.today || new Date()) }],
       updatedAt: Date.now()
     };
     return Object.assign({}, state, { labs: state.labs.concat([lab]) });
   }
 
-  function updateLab(state, id, patch) {
+  function updateLab(state, id, patch, today) {
     var current = state.labs.filter(function (l) { return l.id === id; })[0];
     if (!current) throw new Error('Лаба не найдена');
     var next = Object.assign({}, current, patch);
+    // История статусов: нужна для карты активности и прогноза темпа.
+    var history = normalizeHistory(current.history);
+    if (next.status !== current.status) {
+      history = history.concat([{ status: next.status, date: formatDate(today || new Date()) }]).slice(-100);
+    }
+    next.history = history;
     var errors = validateLab(next, state);
     if (Object.keys(errors).length) {
       var e = new Error('Ошибка ввода');
@@ -168,14 +192,16 @@
     next.variant = (next.variant || '').trim();
     next.teacher = (next.teacher || '').trim();
     next.checklist = normalizeChecklist(next.checklist);
+    next.questions = normalizeChecklist(next.questions);
+    next.links = normalizeLinks(next.links);
     next.updatedAt = Date.now();
     return Object.assign({}, state, {
       labs: state.labs.map(function (l) { return l.id === id ? next : l; })
     });
   }
 
-  function setStatus(state, id, status) {
-    return updateLab(state, id, { status: status });
+  function setStatus(state, id, status, today) {
+    return updateLab(state, id, { status: status }, today);
   }
 
   function removeLab(state, id) {
@@ -194,33 +220,64 @@
       });
   }
 
-  function changeChecklist(state, labId, fn) {
+  // field: 'checklist' (задания) или 'questions' (вопросы к защите) — устроены одинаково.
+  function changeChecklist(state, labId, fn, field) {
+    var key = field === 'questions' ? 'questions' : 'checklist';
     var lab = state.labs.filter(function (l) { return l.id === labId; })[0];
     if (!lab) throw new Error('Лаба не найдена');
-    var next = Object.assign({}, lab, { checklist: fn(lab.checklist || []), updatedAt: Date.now() });
+    var patch = { updatedAt: Date.now() };
+    patch[key] = fn(lab[key] || []);
+    var next = Object.assign({}, lab, patch);
     return Object.assign({}, state, { labs: state.labs.map(function (l) { return l.id === labId ? next : l; }) });
   }
 
-  function addChecklistItem(state, labId, text) {
+  function addChecklistItem(state, labId, text, field) {
     var t = (text || '').trim();
     if (!t) throw new Error('Введи текст пункта');
     if (t.length > 140) throw new Error('Не длиннее 140 символов');
     return changeChecklist(state, labId, function (list) {
       if (list.length >= 50) throw new Error('Не больше 50 пунктов');
       return list.concat([{ id: uid(), text: t, done: false }]);
-    });
+    }, field);
   }
 
-  function toggleChecklistItem(state, labId, itemId) {
+  function toggleChecklistItem(state, labId, itemId, field) {
     return changeChecklist(state, labId, function (list) {
       return list.map(function (it) { return it.id === itemId ? Object.assign({}, it, { done: !it.done }) : it; });
-    });
+    }, field);
   }
 
-  function removeChecklistItem(state, labId, itemId) {
+  function removeChecklistItem(state, labId, itemId, field) {
     return changeChecklist(state, labId, function (list) {
       return list.filter(function (it) { return it.id !== itemId; });
-    });
+    }, field);
+  }
+
+  /* ---------- Ссылки и история ---------- */
+  // Только http(s): ссылка вида javascript: в href выполнила бы код.
+  function safeUrl(u) {
+    var s = String(u || '').trim();
+    return /^https?:\/\/[^\s<>"]+$/i.test(s) && s.length <= 500 ? s : '';
+  }
+
+  function normalizeLinks(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(function (k) { return k && safeUrl(k.url); })
+      .slice(0, 10)
+      .map(function (k) {
+        var url = safeUrl(k.url);
+        var title = typeof k.title === 'string' && k.title.trim() ? k.title.trim().slice(0, 60) : url.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 60);
+        return { id: typeof k.id === 'string' && k.id ? k.id : uid(), title: title, url: url };
+      });
+  }
+
+  function normalizeHistory(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(function (h) { return h && STATUS_IDS.indexOf(h.status) !== -1 && parseDate(h.date); })
+      .slice(-100)
+      .map(function (h) { return { status: h.status, date: h.date }; });
   }
 
   function checklistProgress(lab) {
@@ -364,10 +421,13 @@
           variant: typeof l.variant === 'string' ? l.variant.trim().slice(0, 20) : '',
           teacher: typeof l.teacher === 'string' ? l.teacher.trim().slice(0, 80) : '',
           checklist: normalizeChecklist(l.checklist),
+          questions: normalizeChecklist(l.questions),
+          links: normalizeLinks(l.links),
+          history: normalizeHistory(l.history),
           updatedAt: Number(l.updatedAt) || Date.now()
         };
       });
-    return { version: 2, subjects: subjects, labs: labs };
+    return { version: 2, subjects: subjects, labs: labs, settings: normalizeSettings(raw.settings) };
   }
 
   function load(storage, key) {
@@ -423,14 +483,42 @@
       [py, 'ЛР 1. Типы данных', plus(-14), 'defended', '21', T3, '', cl(['Скрипт', 'Ответы на вопросы'], 2)],
       [py, 'ЛР 2. Функции', plus(9), 'done', '21', T3, 'Защита по записи', cl(['Функции из задания', 'Юнит-тесты', 'Отчёт'], 3)]
     ];
+    // История статусов примера: лаба «проходила» статусы за несколько дней до срока,
+    // чтобы карта активности и темп в профиле были не пустыми.
+    var ORDER = ['todo', 'done', 'submitted', 'defended'];
+    function hist(deadline, status) {
+      var d = parseDate(deadline), k = ORDER.indexOf(status), h = [{ status: 'todo', date: plus(-40 + (d.getDate() % 7)) }];
+      for (var i = 1; i <= k; i++) {
+        var at = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (k - i) * 3 - 1);
+        if (at > t) at = t;
+        h.push({ status: ORDER[i], date: formatDate(at) });
+      }
+      return h;
+    }
+    var extra = {
+      'ЛР 2. Диаграммы Тьюринга': {
+        links: [{ title: 'Эмулятор машины Тьюринга', url: 'https://turingmachine.io/' }],
+        questions: [{ text: 'Чем диаграмма отличается от таблицы переходов?', done: true }, { text: 'Как доказать, что машина остановится?', done: false }]
+      },
+      'ЛР 3. Программа на C': { links: [{ title: 'Мой репозиторий', url: 'https://github.com/' }] }
+    };
     rows.forEach(function (r) {
-      s = addLab(s, { subjectId: r[0], title: r[1], deadline: r[2], status: r[3], variant: r[4], teacher: r[5], note: r[6], checklist: r[7] });
+      var x = extra[r[1]] || {};
+      s = addLab(s, { subjectId: r[0], title: r[1], deadline: r[2], status: r[3], variant: r[4], teacher: r[5], note: r[6], checklist: r[7],
+        links: x.links, questions: x.questions, history: hist(r[2], r[3]) });
     });
     return s;
   }
 
   return {
     STORAGE_KEY: STORAGE_KEY,
+    STATUS_IDS: STATUS_IDS,
+    uid: uid,
+    startOfDay: startOfDay,
+    safeUrl: safeUrl,
+    normalizeLinks: normalizeLinks,
+    normalizeSettings: normalizeSettings,
+    setSessionDate: setSessionDate,
     STATUSES: STATUSES,
     PALETTE: PALETTE,
     emptyState: emptyState,

@@ -1,0 +1,14 @@
+{
+  "name": "labtrack",
+  "version": "3.0.0",
+  "private": true,
+  "description": "ЛабТрек — трекер лабораторных работ. Сайт работает без сборки: откройте index.html.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "test:e2e": "node tests/e2e/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}
